@@ -34,6 +34,16 @@ export class ApiService {
     );
   }
 
+  actualizarPerfil(id: string, datos: { username?: string; correo?: string; password?: string; foto_perfil?: string }): Observable<AuthResponse> {
+    return this.http.put<AuthResponse>(`${this.baseUrl}/auth/perfil/${id}`, datos).pipe(
+      tap((resp) => {
+        if (resp && resp.usuario) {
+          this.guardarSesion(resp.usuario);
+        }
+      })
+    );
+  }
+
   guardarSesion(usuario: Usuario): void {
     if (typeof window !== 'undefined' && window.localStorage) {
       localStorage.setItem('currentUser', JSON.stringify(usuario));

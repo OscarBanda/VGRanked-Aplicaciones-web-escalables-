@@ -92,6 +92,7 @@
 .my-list-button {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 7px;
   padding: 8px 14px;
   background-color: #241d38;
@@ -101,7 +102,23 @@
   text-decoration: none;
   font-size: 13px;
   font-weight: 600;
+  line-height: 1;
   transition: all 0.2s ease;
+  box-sizing: border-box;
+}
+
+.my-list-button svg {
+  display: inline-block;
+  vertical-align: middle;
+  flex-shrink: 0;
+  position: relative;
+  top: -0.5px;
+}
+
+.my-list-button span {
+  display: inline-flex;
+  align-items: center;
+  line-height: 1;
 }
 
 .my-list-button:hover,
@@ -122,6 +139,20 @@
   padding: 4px 12px 4px 5px;
   border-radius: 30px;
   border: 1px solid #362f55;
+}
+
+.user-avatar-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+.user-avatar-link:hover {
+  opacity: 0.9;
+  transform: scale(1.02);
 }
 
 .user-avatar-mini {

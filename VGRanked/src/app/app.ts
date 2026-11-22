@@ -1,5 +1,5 @@
 import { Component, signal, inject } from '@angular/core';
-import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
+import { RouterOutlet, RouterLink, RouterLinkActive, Router } from '@angular/router';
 import { ApiService } from './services/api.service';
 
 @Component({
@@ -12,8 +12,10 @@ import { ApiService } from './services/api.service';
 export class App {
   protected readonly title = signal('VGRanked');
   protected readonly api = inject(ApiService);
+  private readonly router = inject(Router);
 
   cerrarSesion(): void {
     this.api.cerrarSesion();
+    this.router.navigate(['/']);
   }
 }

@@ -169,3 +169,75 @@ export const obtenerPerfil = async (req: Request, res: Response): Promise<void> 
     res.status(500).json({ mensaje: 'Error al consultar perfil', error });
   }
 };
+
+// Actualizar perfil de usuario
+export const actualizarPerfil = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const id = req.params.id;
+    const { username, correo, email, password, foto_perfil } = req.body;
+
+    const usuario = await UserModel.findById(id);
+    if (!usuario) {
+      res.status(404).json({ mensaje: 'Usuario no encontrado' });
+      return;
+    }
+
+    const finalUsername = (username || '').trim();
+    const finalCorreo = (correo || email || '').trim().toLowerCase();
+
+    // Validar username único si cambió
+    if (finalUsername && finalUsername !== usuario.username) {
+      const existeUser = await UserModel.findOne({
+        username: finalUsername,
+        _id: { $ne: id }
+      });
+      if (existeUser) {
+        res.status(400).json({ mensaje: 'El nombre de usuario ya está en uso por otra cuenta' });
+        return;
+      }
+      usuario.username = finalUsername;
+    }
+
+    // Validar correo único si cambió
+    if (finalCorreo && finalCorreo !== usuario.correo && finalCorreo !== usuario.email) {
+      const existeCorreo = await UserModel.findOne({
+        $or: [{ correo: finalCorreo }, { email: finalCorreo }],
+        _id: { $ne: id }
+      });
+      if (existeCorreo) {
+        res.status(400).json({ mensaje: 'El correo electrónico ya está registrado en otra cuenta' });
+        return;
+      }
+      usuario.correo = finalCorreo;
+      usuario.email = finalCorreo;
+    }
+
+    // Actualizar foto de perfil (permite string vacío para quitar foto)
+    if (foto_perfil !== undefined) {
+      usuario.foto_perfil = foto_perfil;
+    }
+
+    // Actualizar contraseña si se proporcionó una nueva
+    if (password && String(password).trim().length >= 6) {
+      usuario.password = hashPassword(String(password).trim());
+    }
+
+    const guardado = await usuario.save();
+
+    res.json({
+      mensaje: 'Perfil actualizado exitosamente',
+      usuario: {
+        _id: guardado._id,
+        id: guardado._id,
+        username: guardado.username,
+        correo: guardado.correo || guardado.email,
+        email: guardado.email || guardado.correo,
+        foto_perfil: guardado.foto_perfil,
+        rol: guardado.rol,
+      }
+    });
+  } catch (error) {
+    console.error('[actualizarPerfil] Error:', error);
+    res.status(500).json({ mensaje: 'Error al actualizar el perfil del usuario', error });
+  }
+};

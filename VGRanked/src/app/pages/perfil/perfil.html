@@ -1,0 +1,233 @@
+<div class="profile-container">
+
+  <!-- Navegación y Breadcrumbs -->
+  <nav class="profile-nav">
+    <button class="back-link" (click)="volver()">
+      <span class="back-arrow">←</span> Volver a la biblioteca
+    </button>
+
+    <div class="breadcrumbs">
+      <a routerLink="/home">Inicio</a>
+      <span class="separator">/</span>
+      <span class="current">Mi Perfil</span>
+    </div>
+  </nav>
+
+  <!-- Encabezado de la página -->
+  <header class="profile-header-section">
+    <p class="profile-eyebrow">CONFIGURACIÓN DE CUENTA</p>
+    <h1>Mi Perfil</h1>
+    <p class="profile-description">
+      Administra tu información personal, foto de perfil y credenciales de acceso.
+    </p>
+  </header>
+
+  <!-- Alertas de estado -->
+  @if (errorMensaje) {
+    <div class="alert-box error-alert">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="8" x2="12" y2="12"></line>
+        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+      </svg>
+      <span>{{ errorMensaje }}</span>
+    </div>
+  }
+
+  @if (exitoMensaje) {
+    <div class="alert-box success-alert">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="20 6 9 17 4 12"></polyline>
+      </svg>
+      <span>{{ exitoMensaje }}</span>
+    </div>
+  }
+
+  <!-- Layout Principal de Perfil -->
+  <div class="profile-layout">
+
+    <!-- Tarjeta Lateral: Vista Previa del Perfil -->
+    <aside class="profile-sidebar">
+      <div class="profile-card user-summary-card">
+        <div class="avatar-big-wrapper">
+          @if (fotoPreview) {
+            <img [src]="fotoPreview" [alt]="api.usuarioActual()?.username" class="avatar-big-img" />
+          } @else {
+            <div class="avatar-big-placeholder">
+              <span>{{ (api.usuarioActual()?.username || 'U').substring(0, 1).toUpperCase() }}</span>
+            </div>
+          }
+        </div>
+
+        <h2 class="summary-username">{{ api.usuarioActual()?.username }}</h2>
+        <p class="summary-email">{{ api.usuarioActual()?.correo || api.usuarioActual()?.email }}</p>
+
+        <div class="summary-divider"></div>
+
+        <div class="summary-actions">
+          <a routerLink="/mi-lista" class="summary-list-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+            </svg>
+            <span>Ver mi lista de juegos</span>
+          </a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Tarjeta Principal: Formulario de Edición -->
+    <main class="profile-main">
+      <div class="profile-card form-card">
+        <div class="card-header">
+          <h2>Editar Información Personal</h2>
+          <span class="card-tag">Datos de usuario</span>
+        </div>
+
+        <form [formGroup]="perfilForm" (ngSubmit)="onSubmit()">
+
+          <!-- Sección Foto de Perfil -->
+          <div class="form-section">
+            <label class="section-label">Foto de perfil</label>
+            <p class="section-hint">Puedes subir una imagen desde tu computadora o proporcionar una URL directa.</p>
+
+            <div class="avatar-edit-box">
+              <div class="avatar-edit-preview">
+                @if (fotoPreview) {
+                  <img [src]="fotoPreview" alt="Avatar" class="avatar-preview-round" />
+                  <button type="button" class="remove-photo-btn" (click)="quitarFoto()" title="Eliminar foto">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                      <line x1="18" y1="6" x2="6" y2="18"></line>
+                      <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                  </button>
+                } @else {
+                  <div class="avatar-preview-empty">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                      <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                  </div>
+                }
+              </div>
+
+              <div class="avatar-edit-inputs">
+                <label for="profilePhotoInput" class="custom-file-btn">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="17 8 12 3 7 8"></polyline>
+                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                  </svg>
+                  <span>Subir imagen desde equipo</span>
+                </label>
+                <input
+                  id="profilePhotoInput"
+                  type="file"
+                  accept="image/*"
+                  class="hidden-file-control"
+                  (change)="onFileSelected($event)"
+                >
+
+                <div class="input-divider">
+                  <span>o escribe una URL web</span>
+                </div>
+
+                <input
+                  type="url"
+                  formControlName="image"
+                  placeholder="https://ejemplo.com/mi-avatar.jpg"
+                  (input)="onUrlChange()"
+                  class="text-input url-control"
+                >
+              </div>
+            </div>
+          </div>
+
+          <!-- Nombre de usuario -->
+          <div class="form-group">
+            <label for="username">Nombre de usuario</label>
+            <input
+              id="username"
+              type="text"
+              formControlName="username"
+              placeholder="Tu apodo o nombre gamer"
+              class="text-input"
+            >
+
+            @if (perfilForm.get('username')?.hasError('required') && perfilForm.get('username')?.touched) {
+              <span class="field-error">El nombre de usuario es obligatorio.</span>
+            }
+            @if (perfilForm.get('username')?.hasError('minlength') && perfilForm.get('username')?.touched) {
+              <span class="field-error">Debe tener al menos 3 caracteres.</span>
+            }
+          </div>
+
+          <!-- Correo electrónico -->
+          <div class="form-group">
+            <label for="email">Correo electrónico</label>
+            <input
+              id="email"
+              type="email"
+              formControlName="email"
+              placeholder="tu-correo@ejemplo.com"
+              class="text-input"
+            >
+
+            @if (perfilForm.get('email')?.hasError('required') && perfilForm.get('email')?.touched) {
+              <span class="field-error">El correo electrónico es obligatorio.</span>
+            }
+            @if (perfilForm.get('email')?.hasError('email') && perfilForm.get('email')?.touched) {
+              <span class="field-error">Introduce un correo electrónico válido.</span>
+            }
+          </div>
+
+          <!-- Cambiar contraseña (opcional) -->
+          <div class="form-group">
+            <div class="label-with-hint">
+              <label for="password">Nueva contraseña</label>
+              <span class="optional-tag">Opcional</span>
+            </div>
+            <input
+              id="password"
+              type="password"
+              formControlName="password"
+              placeholder="Dejar en blanco para mantener la contraseña actual"
+              class="text-input"
+              autocomplete="new-password"
+            >
+            <span class="field-help">Solo escribe una nueva contraseña si deseas cambiarla (mínimo 6 caracteres).</span>
+
+            @if (perfilForm.get('password')?.hasError('minlength') && perfilForm.get('password')?.touched) {
+              <span class="field-error">Si vas a cambiar la contraseña, debe tener al menos 6 caracteres.</span>
+            }
+          </div>
+
+          <!-- Botones de Acción -->
+          <div class="form-actions">
+            <button
+              type="submit"
+              class="primary-save-btn"
+              [disabled]="perfilForm.invalid || cargando"
+            >
+              @if (cargando) {
+                <span>Guardando cambios...</span>
+              } @else {
+                <span>Guardar cambios</span>
+              }
+            </button>
+
+            <button
+              type="button"
+              class="cancel-btn"
+              (click)="volver()"
+            >
+              Cancelar
+            </button>
+          </div>
+
+        </form>
+      </div>
+    </main>
+
+  </div>
+
+</div>

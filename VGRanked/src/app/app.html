@@ -33,14 +33,16 @@
       </a>
 
       <div class="user-profile-badge">
-        <div class="user-avatar-mini">
-          @if (usuario.foto_perfil) {
-            <img [src]="usuario.foto_perfil" [alt]="usuario.username" class="avatar-mini-img" />
-          } @else {
-            <span>{{ usuario.username.substring(0, 1).toUpperCase() }}</span>
-          }
-        </div>
-        <span class="user-greeting">{{ usuario.username }}</span>
+        <a routerLink="/perfil" class="user-avatar-link" title="Editar mi perfil">
+          <div class="user-avatar-mini">
+            @if (usuario.foto_perfil) {
+              <img [src]="usuario.foto_perfil" [alt]="usuario.username" class="avatar-mini-img" />
+            } @else {
+              <span>{{ usuario.username.substring(0, 1).toUpperCase() }}</span>
+            }
+          </div>
+          <span class="user-greeting">{{ usuario.username }}</span>
+        </a>
         <button type="button" class="logout-button" (click)="cerrarSesion()" title="Cerrar sesión">
           Salir
         </button>
