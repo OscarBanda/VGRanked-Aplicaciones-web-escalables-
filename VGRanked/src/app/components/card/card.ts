@@ -32,6 +32,7 @@ export class Card {
   get displayDetalle(): string | undefined {
     return (
       this.detalle ??
+      this.item?.compania?.nombre ??
       this.item?.plataformas ??
       this.item?.anio ??
       this.item?.abreviatura ??
@@ -66,14 +67,13 @@ export class Card {
   }
 
   get estaSinCalificar(): boolean {
+    if (this.item?.sin_calificar !== undefined) {
+      return !!this.item.sin_calificar;
+    }
     if (this.item?.total_calificaciones !== undefined && this.item?.total_calificaciones !== null) {
       return this.item.total_calificaciones === 0;
     }
-    const s = this.score ?? this.item?.score_global ?? this.item?.score;
-    // Para consolas y compañías que tienen score_ranking fijo, no aplica
-    if (this.item?.score_ranking !== undefined) {
-      return false;
-    }
+    const s = this.score ?? this.item?.score_global ?? this.item?.score_ranking ?? this.item?.score;
     return !s || Number(s) === 0;
   }
 

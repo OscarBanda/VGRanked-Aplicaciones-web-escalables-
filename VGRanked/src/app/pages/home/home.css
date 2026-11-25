@@ -288,6 +288,16 @@
   color: #7c3aed;
 }
 
+.unrated-pill-home {
+  font-size: 11px;
+  font-weight: 700;
+  color: #8b5cf6;
+  background-color: #f5f0ff;
+  border: 1px solid #e9ddff;
+  padding: 3px 8px;
+  border-radius: 12px;
+}
+
 /* Adaptación a tabletas */
 @media (max-width: 900px) {
   .hero-decoration {

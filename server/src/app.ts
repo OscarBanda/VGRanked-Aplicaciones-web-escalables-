@@ -1,6 +1,6 @@
+import 'dotenv/config';
 import express, { Application, Request, Response } from 'express';
 import cors from 'cors';
-import dotenv from 'dotenv';
 import { connectDB } from './config/database.js';
 import { sincronizarScoresConRatingsReales } from './controllers/videojuegos.controller.js';
 
@@ -8,8 +8,6 @@ import videojuegosRoutes from './routes/videojuegos.routes.js';
 import consolasRoutes from './routes/consolas.routes.js';
 import companiasRoutes from './routes/companias.routes.js';
 import authRoutes from './routes/auth.routes.js';
-
-dotenv.config();
 
 const app: Application = express();
 const PORT = process.env.PORT || 3000;

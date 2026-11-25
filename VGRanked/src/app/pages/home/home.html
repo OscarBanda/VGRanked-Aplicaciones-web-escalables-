@@ -101,7 +101,11 @@
 
             <div class="company-score">
               <span>Score</span>
-              <strong>{{ compania.score_ranking }}/10</strong>
+              @if (compania.sin_calificar || compania.total_calificaciones === 0 || !compania.score_ranking) {
+                <span class="unrated-pill-home">Aún sin calificar</span>
+              } @else {
+                <strong>{{ compania.score_ranking }}/10</strong>
+              }
             </div>
           </article>
         }

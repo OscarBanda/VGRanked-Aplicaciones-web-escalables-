@@ -40,7 +40,13 @@ export class Home implements OnInit {
     this.api.getCompanias().subscribe({
       next: (companias) => {
         this.companiasDestacadas = [...companias]
-          .sort((a, b) => (b.score_ranking || 0) - (a.score_ranking || 0))
+          .sort((a, b) => {
+            const aSin = a.sin_calificar || (a.total_calificaciones === 0) || !a.score_ranking;
+            const bSin = b.sin_calificar || (b.total_calificaciones === 0) || !b.score_ranking;
+            if (aSin && !bSin) return 1;
+            if (!aSin && bSin) return -1;
+            return (b.score_ranking || 0) - (a.score_ranking || 0);
+          })
           .slice(0, 4);
         this.cdr.detectChanges();
       },

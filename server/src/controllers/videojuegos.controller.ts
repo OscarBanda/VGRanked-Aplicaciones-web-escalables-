@@ -3,11 +3,37 @@ import mongoose from 'mongoose';
 import { VideojuegoModel } from '../models/videojuego.model.js';
 import { CompaniaModel } from '../models/compania.model.js';
 import { CalificacionModel } from '../models/calificacion.model.js';
+import { calcularScoreCompania, recalcularScoreCompania } from './companias.controller.js';
+import { AuthRequest } from '../middlewares/auth.middleware.js';
 
 export const getVideojuegos = async (req: Request, res: Response): Promise<void> => {
   try {
-    const videojuegos = await VideojuegoModel.find();
-    res.json(videojuegos);
+    const videojuegos = await VideojuegoModel.find().lean();
+    const companias = await CompaniaModel.find().lean();
+    const compMap = new Map<string, any>();
+    for (const c of companias) {
+      const stats = calcularScoreCompania(c, videojuegos);
+      const compConStats = {
+        ...c,
+        score_ranking: stats.score_ranking,
+        total_calificaciones: stats.total_calificaciones,
+        sin_calificar: stats.sin_calificar
+      };
+      compMap.set(String(c._id), compConStats);
+      if ((c as any).id !== undefined) {
+        compMap.set(String((c as any).id), compConStats);
+      }
+    }
+
+    const enriquecidos = videojuegos.map((juego: any) => {
+      const cId = String(juego.compania_id || '');
+      return {
+        ...juego,
+        compania: compMap.get(cId) || null
+      };
+    });
+
+    res.json(enriquecidos);
   } catch (error) {
     res.status(500).json({ mensaje: 'Error al obtener videojuegos', error });
   }
@@ -89,7 +115,14 @@ export const getVideojuegoById = async (req: Request, res: Response): Promise<vo
         }
 
         if (compania) {
-          juego.compania = compania;
+          const todosJuegos = await VideojuegoModel.find().lean();
+          const stats = calcularScoreCompania(compania, todosJuegos);
+          juego.compania = {
+            ...compania,
+            score_ranking: stats.score_ranking,
+            total_calificaciones: stats.total_calificaciones,
+            sin_calificar: stats.sin_calificar
+          };
         }
       } catch (errComp) {
         console.warn('[getVideojuegoById] No se pudo cargar la compañía asociada:', errComp);
@@ -126,7 +159,9 @@ export const getVideojuegoById = async (req: Request, res: Response): Promise<vo
 export const calificarVideojuego = async (req: Request, res: Response): Promise<void> => {
   try {
     const paramId = String(req.params.id).trim();
+    const usuarioAuthId = (req as AuthRequest).usuario?.id;
     const { usuario_id, puntuacion } = req.body;
+    const finalUserId = usuarioAuthId || usuario_id;
 
     const puntos = Number(puntuacion);
     if (isNaN(puntos) || puntos < 1 || puntos > 10) {
@@ -134,7 +169,7 @@ export const calificarVideojuego = async (req: Request, res: Response): Promise<
       return;
     }
 
-    if (!usuario_id) {
+    if (!finalUserId) {
       res.status(400).json({ mensaje: 'El ID de usuario es obligatorio para calificar' });
       return;
     }
@@ -156,7 +191,7 @@ export const calificarVideojuego = async (req: Request, res: Response): Promise<
     }
 
     const jId = String(juego._id);
-    const uId = String(usuario_id);
+    const uId = String(finalUserId);
 
     // Guardar o actualizar la calificación del usuario en MongoDB
     await CalificacionModel.findOneAndUpdate(
@@ -176,6 +211,11 @@ export const calificarVideojuego = async (req: Request, res: Response): Promise<
     juego.total_calificaciones = totalUsuarios;
     await juego.save();
 
+    // Actualizar dinámicamente el promedio de la compañía asociada
+    if (juego.compania_id) {
+      await recalcularScoreCompania(String(juego.compania_id));
+    }
+
     res.json({
       mensaje: 'Calificación registrada exitosamente',
       score_global: nuevoPromedio,
@@ -191,9 +231,10 @@ export const calificarVideojuego = async (req: Request, res: Response): Promise<
 export const eliminarCalificacionVideojuego = async (req: Request, res: Response): Promise<void> => {
   try {
     const paramId = String(req.params.id).trim();
-    const usuario_id = req.body?.usuario_id || req.query?.usuario_id;
+    const usuarioAuthId = (req as AuthRequest).usuario?.id;
+    const finalUserId = usuarioAuthId || req.body?.usuario_id || req.query?.usuario_id;
 
-    if (!usuario_id) {
+    if (!finalUserId) {
       res.status(400).json({ mensaje: 'El ID de usuario es obligatorio para eliminar la calificación' });
       return;
     }
@@ -215,7 +256,7 @@ export const eliminarCalificacionVideojuego = async (req: Request, res: Response
     }
 
     const jId = String(juego._id);
-    const uId = String(usuario_id);
+    const uId = String(finalUserId);
 
     // Eliminar la calificación de este usuario en ratings
     await CalificacionModel.deleteOne({ usuario_id: uId, videojuego_id: jId });
@@ -229,6 +270,11 @@ export const eliminarCalificacionVideojuego = async (req: Request, res: Response
     juego.score_global = nuevoPromedio;
     juego.total_calificaciones = totalUsuarios;
     await juego.save();
+
+    // Actualizar dinámicamente el promedio de la compañía asociada
+    if (juego.compania_id) {
+      await recalcularScoreCompania(String(juego.compania_id));
+    }
 
     res.json({
       mensaje: 'Calificación eliminada correctamente',

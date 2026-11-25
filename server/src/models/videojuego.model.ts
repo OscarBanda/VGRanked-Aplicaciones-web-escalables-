@@ -18,7 +18,7 @@ const VideojuegoSchema = new Schema<IVideojuego>(
     descripcion: { type: String },
     imagen_cover: { type: String },
     imagen_portada: { type: String },
-    compania_id: { type: Schema.Types.Mixed },
+    compania_id: { type: Schema.Types.Mixed, ref: 'Compania' },
     score_global: { type: Number, default: 0 },
     total_calificaciones: { type: Number, default: 0 },
   },

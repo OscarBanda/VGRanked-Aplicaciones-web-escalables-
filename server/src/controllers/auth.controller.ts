@@ -1,6 +1,8 @@
 import { Request, Response } from 'express';
 import crypto from 'crypto';
 import { UserModel } from '../models/user.model.js';
+import { generarToken } from '../utils/jwt.js';
+import { AuthRequest } from '../middlewares/auth.middleware.js';
 
 // Hasheo seguro de contraseñas usando scrypt (Nativo de Node.js, resistente y seguro)
 export const hashPassword = (password: string): string => {
@@ -85,8 +87,17 @@ export const registrarUsuario = async (req: Request, res: Response): Promise<voi
 
     const guardado = await nuevoUsuario.save();
 
+    // Generar JSON Web Token
+    const token = generarToken({
+      id: String(guardado._id),
+      username: guardado.username,
+      correo: guardado.correo || guardado.email,
+      rol: guardado.rol,
+    });
+
     res.status(201).json({
       mensaje: 'Usuario registrado exitosamente',
+      token,
       usuario: {
         _id: guardado._id,
         id: guardado._id,
@@ -138,8 +149,17 @@ export const loginUsuario = async (req: Request, res: Response): Promise<void> =
       return;
     }
 
+    // Generar JSON Web Token
+    const token = generarToken({
+      id: String(usuario._id),
+      username: usuario.username,
+      correo: usuario.correo || usuario.email,
+      rol: usuario.rol,
+    });
+
     res.json({
       mensaje: 'Inicio de sesión exitoso',
+      token,
       usuario: {
         _id: usuario._id,
         id: usuario._id,
@@ -224,8 +244,17 @@ export const actualizarPerfil = async (req: Request, res: Response): Promise<voi
 
     const guardado = await usuario.save();
 
+    // Generar nuevo token con los datos actualizados
+    const token = generarToken({
+      id: String(guardado._id),
+      username: guardado.username,
+      correo: guardado.correo || guardado.email,
+      rol: guardado.rol,
+    });
+
     res.json({
       mensaje: 'Perfil actualizado exitosamente',
+      token,
       usuario: {
         _id: guardado._id,
         id: guardado._id,
@@ -239,5 +268,37 @@ export const actualizarPerfil = async (req: Request, res: Response): Promise<voi
   } catch (error) {
     console.error('[actualizarPerfil] Error:', error);
     res.status(500).json({ mensaje: 'Error al actualizar el perfil del usuario', error });
+  }
+};
+
+// Verificar validez del token JWT y devolver datos del usuario autenticado
+export const verificarSesionToken = async (req: AuthRequest, res: Response): Promise<void> => {
+  try {
+    if (!req.usuario) {
+      res.status(401).json({ mensaje: 'No hay sesión de usuario autenticada' });
+      return;
+    }
+
+    const usuario = await UserModel.findById(req.usuario.id).lean();
+    if (!usuario) {
+      res.status(404).json({ mensaje: 'Usuario del token no encontrado en la base de datos' });
+      return;
+    }
+
+    res.json({
+      valido: true,
+      usuario: {
+        _id: usuario._id,
+        id: usuario._id,
+        username: usuario.username,
+        correo: usuario.correo || usuario.email,
+        email: usuario.email || usuario.correo,
+        foto_perfil: usuario.foto_perfil,
+        rol: usuario.rol,
+      }
+    });
+  } catch (error) {
+    console.error('[verificarSesionToken] Error:', error);
+    res.status(500).json({ mensaje: 'Error al verificar token', error });
   }
 };

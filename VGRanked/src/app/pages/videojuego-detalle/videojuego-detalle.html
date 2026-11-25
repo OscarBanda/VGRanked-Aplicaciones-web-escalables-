@@ -53,6 +53,9 @@
         <div class="hero-badges">
           <!-- Campo: genero -->
           <span class="genre-badge">{{ juego.genero }}</span>
+          @if (compania) {
+            <span class="company-hero-badge">{{ compania.nombre }}</span>
+          }
           <span class="community-badge">Puntuación Oficial de la Comunidad</span>
         </div>
 
@@ -151,12 +154,6 @@
             <div class="spec-row">
               <dt>Cantidad de usuarios</dt>
               <dd><span class="inline-badge users-badge">{{ juego.total_calificaciones ?? 0 }}</span></dd>
-            </div>
-
-            <!-- Campo: compania_id -->
-            <div class="spec-row">
-              <dt>ID de Compañía</dt>
-              <dd class="code-font">{{ juego.compania_id !== undefined && juego.compania_id !== null ? juego.compania_id : 'Sin asignar' }}</dd>
             </div>
 
             @if (compania) {
@@ -366,11 +363,11 @@
           }
         </article>
 
-        <!-- Información de la Compañía (relacionada con compania_id) -->
+        <!-- Información de la Compañía Desarrolladora / Distribuidora -->
         <article class="content-card company-card-detail">
           <div class="section-header">
             <h2>Compañía Desarrolladora / Distribuidora</h2>
-            <span class="header-tag">compania_id: {{ juego.compania_id ?? 'N/A' }}</span>
+            <span class="header-tag">Información de empresa</span>
           </div>
 
           @if (compania) {
@@ -388,7 +385,11 @@
                 <p>{{ compania.informacion_general || 'Información de la compañía registrada en el catálogo.' }}</p>
                 <div class="company-score-pill">
                   <span>Score de la Compañía:</span>
-                  <strong>{{ compania.score_ranking }}/10</strong>
+                  @if (compania.total_calificaciones === 0 || !compania.score_ranking || compania.sin_calificar) {
+                    <strong class="company-unrated-text">Aún sin calificar</strong>
+                  } @else {
+                    <strong>{{ compania.score_ranking }}/10</strong>
+                  }
                 </div>
               </div>
 
@@ -401,7 +402,7 @@
           } @else {
             <div class="company-fallback">
               <p>
-                Identificador de la compañía asignado: <strong>{{ juego.compania_id ?? 'No asignado' }}</strong>.
+                No se encontró información detallada de la compañía desarrolladora para este título.
               </p>
               <a routerLink="/companias" class="secondary-btn">
                 Explorar catálogo de compañías →

@@ -32,6 +32,10 @@ export interface Compania {
   informacion_general?: string;
   imagen_logo?: string;
   score_ranking: number;
+  total_calificaciones?: number;
+  total_juegos_calificados?: number;
+  total_juegos?: number;
+  sin_calificar?: boolean;
 }
 
 export interface Usuario {
@@ -49,4 +53,5 @@ export interface Usuario {
 export interface AuthResponse {
   mensaje: string;
   usuario: Usuario;
+  token?: string;
 }

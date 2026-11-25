@@ -13,12 +13,12 @@ export class ApiService {
   // Estado de usuario actual reactivo
   usuarioActual = signal<Usuario | null>(this.obtenerUsuarioDeStorage());
 
-  // Autenticación
+  // Autenticación con JWT
   registro(datos: { username: string; correo: string; password: string; foto_perfil?: string }): Observable<AuthResponse> {
     return this.http.post<AuthResponse>(`${this.baseUrl}/auth/registro`, datos).pipe(
       tap((resp) => {
         if (resp && resp.usuario) {
-          this.guardarSesion(resp.usuario);
+          this.guardarSesion(resp.usuario, resp.token);
         }
       })
     );
@@ -28,7 +28,7 @@ export class ApiService {
     return this.http.post<AuthResponse>(`${this.baseUrl}/auth/login`, credenciales).pipe(
       tap((resp) => {
         if (resp && resp.usuario) {
-          this.guardarSesion(resp.usuario);
+          this.guardarSesion(resp.usuario, resp.token);
         }
       })
     );
@@ -38,16 +38,20 @@ export class ApiService {
     return this.http.put<AuthResponse>(`${this.baseUrl}/auth/perfil/${id}`, datos).pipe(
       tap((resp) => {
         if (resp && resp.usuario) {
-          this.guardarSesion(resp.usuario);
+          this.guardarSesion(resp.usuario, resp.token);
         }
       })
     );
   }
 
-  guardarSesion(usuario: Usuario): void {
+  guardarSesion(usuario: Usuario, token?: string): void {
     if (typeof window !== 'undefined' && window.localStorage) {
       localStorage.setItem('currentUser', JSON.stringify(usuario));
       localStorage.setItem('usuario', JSON.stringify(usuario));
+      if (token) {
+        localStorage.setItem('token', token);
+        localStorage.setItem('jwt_token', token);
+      }
     }
     this.usuarioActual.set(usuario);
   }
@@ -56,8 +60,15 @@ export class ApiService {
     if (typeof window !== 'undefined' && window.localStorage) {
       localStorage.removeItem('currentUser');
       localStorage.removeItem('usuario');
+      localStorage.removeItem('token');
+      localStorage.removeItem('jwt_token');
     }
     this.usuarioActual.set(null);
+  }
+
+  getToken(): string | null {
+    if (typeof window === 'undefined' || !window.localStorage) return null;
+    return localStorage.getItem('token') || localStorage.getItem('jwt_token');
   }
 
   estaAutenticado(): boolean {
