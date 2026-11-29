@@ -29,10 +29,10 @@ export const verifyPassword = (password: string, storedHash: string): boolean =>
 // Registro de usuario
 export const registrarUsuario = async (req: Request, res: Response): Promise<void> => {
   try {
-    const { username, correo, email, password, contraseña, foto_perfil, image } = req.body;
+    const { username, correo, password, contraseña, foto_perfil, image } = req.body;
 
     const finalUsername = (username || '').trim();
-    const finalCorreo = (correo || email || '').trim().toLowerCase();
+    const finalCorreo = (correo || req.body.email || '').trim().toLowerCase();
     const finalPassword = password || contraseña || '';
     const finalFoto = foto_perfil || image || '';
 
@@ -56,13 +56,12 @@ export const registrarUsuario = async (req: Request, res: Response): Promise<voi
     const usuarioExistente = await UserModel.findOne({
       $or: [
         { correo: finalCorreo },
-        { email: finalCorreo },
         { username: finalUsername }
       ]
     }).lean();
 
     if (usuarioExistente) {
-      if ((usuarioExistente.correo === finalCorreo || usuarioExistente.email === finalCorreo)) {
+      if (usuarioExistente.correo === finalCorreo) {
         res.status(400).json({ mensaje: 'El correo electrónico ya está registrado' });
         return;
       }
@@ -78,7 +77,6 @@ export const registrarUsuario = async (req: Request, res: Response): Promise<voi
     // Crear nuevo usuario
     const nuevoUsuario = new UserModel({
       username: finalUsername,
-      email: finalCorreo,
       correo: finalCorreo,
       password: hashedPassword,
       foto_perfil: finalFoto,
@@ -91,7 +89,7 @@ export const registrarUsuario = async (req: Request, res: Response): Promise<voi
     const token = generarToken({
       id: String(guardado._id),
       username: guardado.username,
-      correo: guardado.correo || guardado.email,
+      correo: guardado.correo,
       rol: guardado.rol,
     });
 
@@ -102,8 +100,7 @@ export const registrarUsuario = async (req: Request, res: Response): Promise<voi
         _id: guardado._id,
         id: guardado._id,
         username: guardado.username,
-        correo: guardado.correo || guardado.email,
-        email: guardado.email || guardado.correo,
+        correo: guardado.correo,
         foto_perfil: guardado.foto_perfil,
         rol: guardado.rol,
       }
@@ -117,9 +114,9 @@ export const registrarUsuario = async (req: Request, res: Response): Promise<voi
 // Login de usuario
 export const loginUsuario = async (req: Request, res: Response): Promise<void> => {
   try {
-    const { correo, email, username, password, contraseña } = req.body;
+    const { correo, username, password, contraseña } = req.body;
 
-    const identificador = (correo || email || username || '').trim().toLowerCase();
+    const identificador = (correo || req.body.email || username || '').trim().toLowerCase();
     const passIngresada = password || contraseña || '';
 
     if (!identificador || !passIngresada) {
@@ -127,11 +124,10 @@ export const loginUsuario = async (req: Request, res: Response): Promise<void> =
       return;
     }
 
-    // Buscar por correo, email o username en la colección users
+    // Buscar por correo o username en la colección users
     const usuario = await UserModel.findOne({
       $or: [
         { correo: identificador },
-        { email: identificador },
         { username: identificador }
       ]
     });
@@ -153,7 +149,7 @@ export const loginUsuario = async (req: Request, res: Response): Promise<void> =
     const token = generarToken({
       id: String(usuario._id),
       username: usuario.username,
-      correo: usuario.correo || usuario.email,
+      correo: usuario.correo,
       rol: usuario.rol,
     });
 
@@ -164,8 +160,7 @@ export const loginUsuario = async (req: Request, res: Response): Promise<void> =
         _id: usuario._id,
         id: usuario._id,
         username: usuario.username,
-        correo: usuario.correo || usuario.email,
-        email: usuario.email || usuario.correo,
+        correo: usuario.correo,
         foto_perfil: usuario.foto_perfil,
         rol: usuario.rol,
       }
@@ -194,7 +189,7 @@ export const obtenerPerfil = async (req: Request, res: Response): Promise<void> 
 export const actualizarPerfil = async (req: Request, res: Response): Promise<void> => {
   try {
     const id = req.params.id;
-    const { username, correo, email, password, foto_perfil } = req.body;
+    const { username, correo, password, foto_perfil } = req.body;
 
     const usuario = await UserModel.findById(id);
     if (!usuario) {
@@ -203,7 +198,7 @@ export const actualizarPerfil = async (req: Request, res: Response): Promise<voi
     }
 
     const finalUsername = (username || '').trim();
-    const finalCorreo = (correo || email || '').trim().toLowerCase();
+    const finalCorreo = (correo || req.body.email || '').trim().toLowerCase();
 
     // Validar username único si cambió
     if (finalUsername && finalUsername !== usuario.username) {
@@ -219,9 +214,9 @@ export const actualizarPerfil = async (req: Request, res: Response): Promise<voi
     }
 
     // Validar correo único si cambió
-    if (finalCorreo && finalCorreo !== usuario.correo && finalCorreo !== usuario.email) {
+    if (finalCorreo && finalCorreo !== usuario.correo) {
       const existeCorreo = await UserModel.findOne({
-        $or: [{ correo: finalCorreo }, { email: finalCorreo }],
+        correo: finalCorreo,
         _id: { $ne: id }
       });
       if (existeCorreo) {
@@ -229,7 +224,6 @@ export const actualizarPerfil = async (req: Request, res: Response): Promise<voi
         return;
       }
       usuario.correo = finalCorreo;
-      usuario.email = finalCorreo;
     }
 
     // Actualizar foto de perfil (permite string vacío para quitar foto)
@@ -248,7 +242,7 @@ export const actualizarPerfil = async (req: Request, res: Response): Promise<voi
     const token = generarToken({
       id: String(guardado._id),
       username: guardado.username,
-      correo: guardado.correo || guardado.email,
+      correo: guardado.correo,
       rol: guardado.rol,
     });
 
@@ -259,8 +253,7 @@ export const actualizarPerfil = async (req: Request, res: Response): Promise<voi
         _id: guardado._id,
         id: guardado._id,
         username: guardado.username,
-        correo: guardado.correo || guardado.email,
-        email: guardado.email || guardado.correo,
+        correo: guardado.correo,
         foto_perfil: guardado.foto_perfil,
         rol: guardado.rol,
       }
@@ -291,8 +284,7 @@ export const verificarSesionToken = async (req: AuthRequest, res: Response): Pro
         _id: usuario._id,
         id: usuario._id,
         username: usuario.username,
-        correo: usuario.correo || usuario.email,
-        email: usuario.email || usuario.correo,
+        correo: usuario.correo,
         foto_perfil: usuario.foto_perfil,
         rol: usuario.rol,
       }

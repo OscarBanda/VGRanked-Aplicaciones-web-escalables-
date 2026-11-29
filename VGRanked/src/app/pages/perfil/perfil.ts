@@ -61,7 +61,7 @@ export class Perfil implements OnInit {
   cargarDatosUsuario(usuario: Usuario): void {
     this.perfilForm.patchValue({
       username: usuario.username || '',
-      email: usuario.correo || usuario.email || '',
+      email: usuario.correo || '',
     });
 
     if (usuario.foto_perfil) {

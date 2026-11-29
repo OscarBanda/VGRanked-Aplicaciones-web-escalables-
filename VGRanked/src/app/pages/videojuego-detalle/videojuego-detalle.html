@@ -160,7 +160,7 @@
               <div class="spec-row">
                 <dt>Compañía</dt>
                 <dd>
-                  <a routerLink="/companias" class="company-link">
+                  <a [routerLink]="['/companias', compania._id || compania.id]" class="company-link">
                     {{ compania.nombre }} →
                   </a>
                 </dd>
@@ -394,8 +394,8 @@
               </div>
 
               <div class="company-action">
-                <a routerLink="/companias" class="secondary-btn">
-                  Ver compañías
+                <a [routerLink]="['/companias', compania._id || compania.id]" class="secondary-btn">
+                  Ver ficha de compañía →
                 </a>
               </div>
             </div>

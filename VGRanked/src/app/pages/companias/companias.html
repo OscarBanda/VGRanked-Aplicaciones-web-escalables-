@@ -18,7 +18,7 @@
     <section class="games-grid">
 
         @for (compania of companiasFiltradas; track compania._id || compania.nombre) {
-        <app-card [item]="compania" />
+          <app-card [item]="compania" [routerLink]="['/companias', compania._id || compania.id]" />
         } @empty {
         <div class="empty-results">
             <h2>No se encontraron compañías</h2>

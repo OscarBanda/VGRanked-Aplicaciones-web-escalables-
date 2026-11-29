@@ -90,7 +90,7 @@
 
       <div class="companies-grid">
         @for (compania of companiasDestacadas; track compania._id || compania.nombre) {
-          <article class="company-card">
+          <article class="company-card clickable" [routerLink]="['/companias', compania._id || compania.id]">
             <div class="company-logo">
               {{ compania.nombre.substring(0, 2).toUpperCase() }}
             </div>

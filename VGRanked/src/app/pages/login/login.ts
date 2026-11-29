@@ -1,6 +1,6 @@
 import { Component, inject, ChangeDetectorRef } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { ApiService } from '../../services/api.service';
 
@@ -14,6 +14,7 @@ import { ApiService } from '../../services/api.service';
 export class Login {
   private api = inject(ApiService);
   private router = inject(Router);
+  private route = inject(ActivatedRoute);
   private cdr = inject(ChangeDetectorRef);
 
   cargando = false;
@@ -53,7 +54,8 @@ export class Login {
         this.cdr.detectChanges();
 
         setTimeout(() => {
-          this.router.navigate(['/videojuegos']);
+          const returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/videojuegos';
+          this.router.navigateByUrl(returnUrl);
         }, 1000);
       },
       error: (err) => {

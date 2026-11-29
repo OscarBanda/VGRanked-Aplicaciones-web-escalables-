@@ -43,7 +43,6 @@ export interface Usuario {
   id?: string | number;
   username: string;
   correo: string;
-  email?: string;
   foto_perfil?: string;
   rol?: string;
   createdAt?: string;

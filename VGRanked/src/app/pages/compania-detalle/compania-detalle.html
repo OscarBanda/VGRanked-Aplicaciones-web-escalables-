@@ -1,0 +1,148 @@
+<div class="company-detail-container">
+
+  <!-- Estado de carga -->
+  @if (cargando) {
+    <div class="state-card loading-state">
+      <div class="spinner"></div>
+      <h2>Cargando información de la compañía...</h2>
+      <p>Consultando los datos y su catálogo de videojuegos en la base de datos.</p>
+    </div>
+  }
+
+  <!-- Estado de error -->
+  @else if (error || !compania) {
+    <div class="state-card error-state">
+      <div class="error-icon-box">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+      </div>
+      <h2>{{ error || 'Compañía no encontrada' }}</h2>
+      <p>No se pudo cargar la información de la compañía solicitada o no existe en la base de datos.</p>
+      <button class="primary-btn" (click)="volver()">
+        Volver al catálogo de compañías
+      </button>
+    </div>
+  }
+
+  <!-- Contenido principal -->
+  @else {
+    <!-- Barra superior de navegación y breadcrumbs -->
+    <nav class="detail-nav">
+      <button class="back-link" (click)="volver()">
+        <span class="back-arrow">←</span> Volver a compañías
+      </button>
+
+      <div class="breadcrumbs">
+        <a routerLink="/home">Inicio</a>
+        <span class="separator">/</span>
+        <a routerLink="/companias">Compañías</a>
+        <span class="separator">/</span>
+        <span class="current">{{ compania.nombre }}</span>
+      </div>
+    </nav>
+
+    <!-- 1. SECCIÓN SUPERIOR: Nombre de la compañía, foto y descripción (de arriba a abajo) -->
+    <section class="company-profile-card">
+      
+      <!-- Nombre de la compañía -->
+      <div class="company-name-section">
+        <span class="company-badge-eyebrow">Compañía Desarrolladora</span>
+        <h1 class="company-heading">{{ compania.nombre }}</h1>
+      </div>
+
+      <!-- Foto / Logo de la compañía -->
+      <div class="company-photo-container">
+        @if (compania.imagen_logo) {
+          <img [src]="compania.imagen_logo" [alt]="compania.nombre" class="company-photo-img" />
+        } @else {
+          <div class="company-photo-fallback">
+            <span>{{ compania.nombre.substring(0, 2).toUpperCase() }}</span>
+          </div>
+        }
+      </div>
+
+      <!-- Descripción de la compañía -->
+      <div class="company-description-box">
+        <h3 class="desc-title">Acerca de la compañía</h3>
+        <p class="desc-text">
+          {{ compania.informacion_general || 'Actualmente no hay una descripción registrada para esta compañía en la base de datos.' }}
+        </p>
+      </div>
+
+      <!-- Métricas destacadas de la compañía -->
+      <div class="company-stats-bar">
+        <div class="stat-pill">
+          <span class="stat-caption">Puntuación Promedio:</span>
+          @if (compania.sin_calificar || compania.total_calificaciones === 0 || !compania.score_ranking) {
+            <span class="unrated-tag">Aún sin calificar</span>
+          } @else {
+            <strong class="stat-score">{{ compania.score_ranking }} / 10</strong>
+          }
+        </div>
+
+        <div class="stat-pill">
+          <span class="stat-caption">Juegos Registrados:</span>
+          <strong class="stat-highlight">{{ videojuegos.length }} {{ videojuegos.length === 1 ? 'título' : 'títulos' }}</strong>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- 2. SECCIÓN INTERMEDIA: Filtros de videojuegos -->
+    <section class="filters-container-section">
+      <div class="filters-header">
+        <h2 class="filters-title">Filtros de videojuegos</h2>
+        <span class="filters-hint">Busca y ordena los títulos desarrollados por {{ compania.nombre }}</span>
+      </div>
+
+      <app-filter-bar
+        searchLabel="Buscar videojuego"
+        searchPlaceholder="Escribe el nombre del juego..."
+        [(search)]="busqueda"
+        filterLabel="Género"
+        [filterOptions]="generos"
+        [(filter)]="generoSeleccionado"
+        orderLabel="Ordenar por"
+        [(order)]="ordenSeleccionado"
+      />
+    </section>
+
+    <!-- 3. SECCIÓN INFERIOR: Solo los videojuegos asociados a esa compañía -->
+    <section class="associated-games-section">
+      <div class="games-header-row">
+        <div>
+          <h2 class="games-section-title">Videojuegos de {{ compania.nombre }}</h2>
+          <p class="games-section-subtitle">Títulos desarrollados o publicados asociados a esta compañía</p>
+        </div>
+        <span class="games-counter-pill">{{ videojuegosFiltrados.length }} videojuegos</span>
+      </div>
+
+      <div class="games-grid">
+        @for (juego of videojuegosFiltrados; track juego._id || juego.nombre) {
+          <app-card [item]="juego" [routerLink]="['/videojuegos', juego._id || juego.id]" />
+        } @empty {
+          <div class="empty-games-card">
+            <div class="empty-icon-circle">
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="8" y1="12" x2="16" y2="12"></line>
+              </svg>
+            </div>
+            <h3>No se encontraron videojuegos</h3>
+            <p>
+              @if (videojuegos.length === 0) {
+                Esta compañía no tiene videojuegos registrados en la base de datos todavía.
+              } @else {
+                No hay videojuegos que coincidan con la búsqueda o el género seleccionado.
+              }
+            </p>
+          </div>
+        }
+      </div>
+    </section>
+  }
+
+</div>

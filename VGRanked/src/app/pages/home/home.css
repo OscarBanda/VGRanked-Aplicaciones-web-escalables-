@@ -240,13 +240,15 @@
   border: 1px solid #e8e5ef;
   border-radius: 10px;
   background-color: #ffffff;
-  transition: transform 0.2s, box-shadow 0.2s;
+  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
   padding: 20px;
+  cursor: pointer;
 }
 
 .company-card:hover {
   transform: translateY(-4px);
   box-shadow: 0 8px 22px #25144712;
+  border-color: #a78bfa;
 }
 
 .company-logo {

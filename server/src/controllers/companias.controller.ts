@@ -139,6 +139,41 @@ export const getCompaniaById = async (req: Request, res: Response): Promise<void
   }
 };
 
+export const getVideojuegosPorCompania = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const paramId = String(req.params.id).trim();
+    let compania: any = null;
+
+    if (mongoose.Types.ObjectId.isValid(paramId) && paramId.length === 24) {
+      compania = await CompaniaModel.findById(paramId).lean();
+    }
+    if (!compania) {
+      const numId = Number(paramId);
+      if (!isNaN(numId)) {
+        compania = await CompaniaModel.findOne({ id: numId }).lean();
+      }
+    }
+
+    const cIdStr = paramId;
+    const cNumId = (compania as any)?.id !== undefined ? String((compania as any).id).trim() : null;
+
+    const todosJuegos = await VideojuegoModel.find().lean();
+    const juegosAsociados = todosJuegos.filter((j: any) => {
+      const jCompId = j.compania_id ? String(j.compania_id).trim() : '';
+      return jCompId === cIdStr || (cNumId !== null && jCompId === cNumId);
+    });
+
+    const enriquecidos = juegosAsociados.map((j: any) => ({
+      ...j,
+      compania: compania || null
+    }));
+
+    res.json(enriquecidos);
+  } catch (error) {
+    res.status(500).json({ mensaje: 'Error al obtener videojuegos de la compañía', error });
+  }
+};
+
 export const createCompania = async (req: Request, res: Response): Promise<void> => {
   try {
     const nuevaCompania = new CompaniaModel(req.body);

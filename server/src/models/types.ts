@@ -1,7 +1,7 @@
 export interface Usuario {
   id: number;
   username: string;
-  email: string;
+  correo: string;
   password?: string;
   rol: 'invitado' | 'usuario' | 'administrador';
   descripcion?: string;

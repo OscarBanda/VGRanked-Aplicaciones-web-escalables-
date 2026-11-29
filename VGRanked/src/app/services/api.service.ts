@@ -217,4 +217,8 @@ export class ApiService {
   getCompania(id: string): Observable<Compania> {
     return this.http.get<Compania>(`${this.baseUrl}/companias/${id}`);
   }
+
+  getVideojuegosPorCompania(companiaId: string): Observable<Videojuego[]> {
+    return this.http.get<Videojuego[]>(`${this.baseUrl}/companias/${companiaId}/videojuegos`);
+  }
 }

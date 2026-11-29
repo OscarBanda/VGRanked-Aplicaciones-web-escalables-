@@ -1,0 +1,418 @@
+/* Contenedor Principal */
+.company-detail-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 20px 60px;
+  animation: fadeIn 0.3s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Barra superior de navegación y Breadcrumbs */
+.detail-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: none;
+  color: #7c3aed;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background-color: #f5f0ff;
+  transition: all 0.2s ease;
+}
+
+.back-link:hover {
+  background-color: #ede2fc;
+  transform: translateX(-2px);
+}
+
+.back-arrow {
+  font-size: 16px;
+  line-height: 1;
+}
+
+.breadcrumbs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #8a8599;
+}
+
+.breadcrumbs a {
+  color: #7c3aed;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.breadcrumbs a:hover {
+  text-decoration: underline;
+}
+
+.breadcrumbs .separator {
+  color: #c4b5fd;
+}
+
+.breadcrumbs .current {
+  color: #20202d;
+  font-weight: 700;
+}
+
+/* Tarjeta de Perfil de la Compañía (De arriba a abajo) */
+.company-profile-card {
+  background-color: #ffffff;
+  border: 1px solid #e8e5ef;
+  border-radius: 16px;
+  padding: 36px 40px;
+  box-shadow: 0 10px 30px rgba(37, 20, 71, 0.05);
+  margin-bottom: 36px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+/* 1. Nombre de la compañía */
+.company-name-section {
+  margin-bottom: 24px;
+}
+
+.company-badge-eyebrow {
+  display: inline-block;
+  padding: 4px 14px;
+  background-color: #f5f0ff;
+  color: #7c3aed;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  border: 1px solid #e8dbfc;
+  margin-bottom: 10px;
+}
+
+.company-heading {
+  margin: 0;
+  font-size: 34px;
+  font-weight: 800;
+  color: #1a162b;
+  letter-spacing: -0.5px;
+}
+
+/* 2. Foto / Logo de la compañía */
+.company-photo-container {
+  width: 180px;
+  height: 180px;
+  border-radius: 20px;
+  background-color: #ffffff;
+  border: 2px solid #e8e2f5;
+  box-shadow: 0 8px 24px rgba(124, 58, 237, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  margin-bottom: 24px;
+  overflow: hidden;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.company-photo-container:hover {
+  transform: scale(1.02);
+  box-shadow: 0 12px 28px rgba(124, 58, 237, 0.14);
+}
+
+.company-photo-img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.company-photo-fallback {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, #7c3aed, #9061f9);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 48px;
+  font-weight: 800;
+  border-radius: 12px;
+}
+
+/* 3. Descripción de la compañía */
+.company-description-box {
+  max-width: 800px;
+  margin-bottom: 28px;
+}
+
+.desc-title {
+  margin: 0 0 10px 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #5b21b6;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.desc-text {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.8;
+  color: #4b4860;
+}
+
+/* Barra de métricas y datos */
+.company-stats-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 14px 28px;
+  background-color: #fbf9ff;
+  border: 1px solid #eee8fb;
+  border-radius: 12px;
+  flex-wrap: wrap;
+}
+
+.stat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #554f68;
+}
+
+.stat-caption {
+  font-weight: 600;
+}
+
+.stat-score {
+  font-size: 17px;
+  font-weight: 800;
+  color: #7c3aed;
+}
+
+.stat-score small {
+  font-size: 12px;
+  font-weight: 600;
+  color: #8b5cf6;
+}
+
+.unrated-tag {
+  font-size: 11px;
+  font-weight: 700;
+  color: #8b5cf6;
+  background-color: #f5f0ff;
+  border: 1px solid #e9ddff;
+  padding: 3px 10px;
+  border-radius: 12px;
+}
+
+.stat-highlight {
+  font-size: 14px;
+  font-weight: 800;
+  color: #20202d;
+}
+
+/* 2. SECCIÓN INTERMEDIA: Filtros */
+.filters-container-section {
+  margin-bottom: 36px;
+}
+
+.filters-header {
+  margin-bottom: 14px;
+}
+
+.filters-title {
+  margin: 0 0 4px 0;
+  font-size: 20px;
+  font-weight: 800;
+  color: #20202d;
+}
+
+.filters-hint {
+  font-size: 13px;
+  color: #777386;
+}
+
+/* 3. SECCIÓN INFERIOR: Videojuegos asociados */
+.associated-games-section {
+  margin-top: 10px;
+}
+
+.games-header-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+  gap: 12px;
+  border-bottom: 1px solid #f0ecf6;
+  padding-bottom: 14px;
+}
+
+.games-section-title {
+  margin: 0 0 4px 0;
+  font-size: 24px;
+  font-weight: 800;
+  color: #20202d;
+}
+
+.games-section-subtitle {
+  margin: 0;
+  font-size: 14px;
+  color: #777386;
+}
+
+.games-counter-pill {
+  font-size: 12px;
+  font-weight: 700;
+  color: #7c3aed;
+  background-color: #f5f0ff;
+  border: 1px solid #e9ddff;
+  padding: 6px 14px;
+  border-radius: 20px;
+}
+
+/* Cuadrícula de Videojuegos */
+.games-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 24px;
+}
+
+/* Estado Vacío de Videojuegos */
+.empty-games-card {
+  grid-column: 1 / -1;
+  padding: 50px 30px;
+  background-color: #ffffff;
+  border: 2px dashed #ded6f0;
+  border-radius: 16px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.empty-icon-circle {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background-color: #f5f0ff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+.empty-games-card h3 {
+  margin: 0 0 8px 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: #20202d;
+}
+
+.empty-games-card p {
+  margin: 0;
+  color: #777386;
+  font-size: 14px;
+  max-width: 480px;
+}
+
+/* Estados de Carga y Error */
+.state-card {
+  padding: 60px 30px;
+  background-color: #ffffff;
+  border: 1px solid #e8e5ef;
+  border-radius: 16px;
+  text-align: center;
+  max-width: 600px;
+  margin: 40px auto;
+  box-shadow: 0 10px 30px rgba(37, 20, 71, 0.05);
+}
+
+.spinner {
+  width: 44px;
+  height: 44px;
+  border: 4px solid #ede9fe;
+  border-top-color: #7c3aed;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin: 0 auto 20px;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.error-icon-box {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background-color: #fdf2f2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 18px;
+}
+
+.primary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 24px;
+  background-color: #7c3aed;
+  color: #ffffff;
+  border: none;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 16px;
+  transition: all 0.2s ease;
+}
+
+.primary-btn:hover {
+  background-color: #6d28d9;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(124, 58, 237, 0.25);
+}
+
+/* Adaptación a dispositivos móviles */
+@media (max-width: 768px) {
+  .company-profile-card {
+    padding: 24px 20px;
+  }
+
+  .company-heading {
+    font-size: 26px;
+  }
+
+  .company-photo-container {
+    width: 140px;
+    height: 140px;
+  }
+
+  .company-stats-bar {
+    flex-direction: column;
+    gap: 12px;
+  }
+}
