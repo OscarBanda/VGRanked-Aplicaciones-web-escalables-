@@ -1,0 +1,148 @@
+<div class="console-detail-container">
+
+  <!-- Estado de carga -->
+  @if (cargando) {
+    <div class="state-card loading-state">
+      <div class="spinner"></div>
+      <h2>Cargando información de la consola...</h2>
+      <p>Consultando los datos y su catálogo de videojuegos en la base de datos.</p>
+    </div>
+  }
+
+  <!-- Estado de error -->
+  @else if (error || !consola) {
+    <div class="state-card error-state">
+      <div class="error-icon-box">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+      </div>
+      <h2>{{ error || 'Consola no encontrada' }}</h2>
+      <p>No se pudo cargar la información de la consola solicitada o no existe en la base de datos.</p>
+      <button class="primary-btn" (click)="volver()">
+        Volver al catálogo de consolas
+      </button>
+    </div>
+  }
+
+  <!-- Contenido principal -->
+  @else {
+    <!-- Barra superior de navegación y breadcrumbs -->
+    <nav class="detail-nav">
+      <button class="back-link" (click)="volver()">
+        <span class="back-arrow">←</span> Volver a consolas
+      </button>
+
+      <div class="breadcrumbs">
+        <a routerLink="/home">Inicio</a>
+        <span class="separator">/</span>
+        <a routerLink="/consolas">Consolas</a>
+        <span class="separator">/</span>
+        <span class="current">{{ consola.nombre }}</span>
+      </div>
+    </nav>
+
+    <!-- 1. SECCIÓN SUPERIOR: Nombre de la consola, foto y descripción -->
+    <section class="console-profile-card">
+
+      <!-- Nombre de la consola -->
+      <div class="console-name-section">
+        <span class="console-badge-eyebrow">{{ consola.abreviatura ? ('Plataforma · ' + consola.abreviatura) : 'Plataforma / Consola' }}</span>
+        <h1 class="console-heading">{{ consola.nombre }}</h1>
+      </div>
+
+      <!-- Foto / Imagen de la consola -->
+      <div class="console-photo-container">
+        @if (consola.imagen) {
+          <img [src]="consola.imagen" [alt]="consola.nombre" class="console-photo-img" />
+        } @else {
+          <div class="console-photo-fallback">
+            <span>{{ consola.abreviatura || consola.nombre.substring(0, 3).toUpperCase() }}</span>
+          </div>
+        }
+      </div>
+
+      <!-- Descripción de la consola -->
+      <div class="console-description-box">
+        <h3 class="desc-title">Acerca de la consola</h3>
+        <p class="desc-text">
+          {{ consola.informacion_general || 'Actualmente no hay una descripción registrada para esta consola en la base de datos.' }}
+        </p>
+      </div>
+
+      <!-- Métricas destacadas de la consola -->
+      <div class="console-stats-bar">
+        <div class="stat-pill">
+          <span class="stat-caption">Puntuación Promedio:</span>
+          @if (consola.sin_calificar || consola.total_calificaciones === 0 || !consola.score_ranking) {
+            <span class="unrated-tag">Aún sin calificar</span>
+          } @else {
+            <strong class="stat-score">{{ consola.score_ranking }} / 10</strong>
+          }
+        </div>
+
+        <div class="stat-pill">
+          <span class="stat-caption">Juegos Disponibles:</span>
+          <strong class="stat-highlight">{{ videojuegos.length }} {{ videojuegos.length === 1 ? 'título' : 'títulos' }}</strong>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- 2. SECCIÓN INTERMEDIA: Filtros de videojuegos -->
+    <section class="filters-container-section">
+      <div class="filters-header">
+        <h2 class="filters-title">Filtros de videojuegos</h2>
+        <span class="filters-hint">Busca y ordena los títulos disponibles en {{ consola.nombre }}</span>
+      </div>
+
+      <app-filter-bar
+        searchLabel="Buscar videojuego"
+        searchPlaceholder="Escribe el nombre del juego..."
+        [(search)]="busqueda"
+        filterLabel="Género"
+        [filterOptions]="generos"
+        [(filter)]="generoSeleccionado"
+        orderLabel="Ordenar por"
+        [(order)]="ordenSeleccionado"
+      />
+    </section>
+
+    <!-- 3. SECCIÓN INFERIOR: Solo los videojuegos asociados a esa consola -->
+    <section class="associated-games-section">
+      <div class="games-header-row">
+        <div>
+          <h2 class="games-section-title">Videojuegos en {{ consola.nombre }}</h2>
+          <p class="games-section-subtitle">Títulos disponibles para esta plataforma</p>
+        </div>
+        <span class="games-counter-pill">{{ videojuegosFiltrados.length }} videojuegos</span>
+      </div>
+
+      <div class="games-grid">
+        @for (juego of videojuegosFiltrados; track juego._id || juego.nombre) {
+          <app-card [item]="juego" [routerLink]="['/videojuegos', juego._id || juego.id]" />
+        } @empty {
+          <div class="empty-games-card">
+            <div class="empty-icon-circle">
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="8" y1="12" x2="16" y2="12"></line>
+              </svg>
+            </div>
+            <h3>No se encontraron videojuegos</h3>
+            <p>
+              @if (videojuegos.length === 0) {
+                Esta consola no tiene videojuegos registrados en la base de datos todavía.
+              } @else {
+                No hay videojuegos que coincidan con la búsqueda o el género seleccionado.
+              }
+            </p>
+          </div>
+        }
+      </div>
+    </section>
+  }
+
+</div>

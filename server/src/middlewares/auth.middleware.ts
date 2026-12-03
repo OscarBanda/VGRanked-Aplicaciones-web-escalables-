@@ -46,3 +46,21 @@ export const autenticacionOpcionalJWT = (req: AuthRequest, res: Response, next: 
 
   next();
 };
+
+/**
+ * Middleware que exige que el usuario autenticado tenga el rol de 'administrador'.
+ * Debe usarse después de autenticarJWT.
+ */
+export const requerirAdmin = (req: AuthRequest, res: Response, next: NextFunction): void => {
+  if (!req.usuario) {
+    res.status(401).json({ mensaje: 'Acceso no autorizado: debes iniciar sesión' });
+    return;
+  }
+
+  if (req.usuario.rol !== 'administrador') {
+    res.status(403).json({ mensaje: 'Acceso denegado: se requiere rol de administrador' });
+    return;
+  }
+
+  next();
+};

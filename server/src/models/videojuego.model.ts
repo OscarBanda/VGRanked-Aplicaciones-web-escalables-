@@ -7,6 +7,7 @@ export interface IVideojuego extends Document {
   imagen_cover?: string;
   imagen_portada?: string;
   compania_id?: any;
+  consola_ids?: any[];
   score_global: number;
   total_calificaciones?: number;
 }
@@ -19,6 +20,7 @@ const VideojuegoSchema = new Schema<IVideojuego>(
     imagen_cover: { type: String },
     imagen_portada: { type: String },
     compania_id: { type: Schema.Types.Mixed, ref: 'Compania' },
+    consola_ids: [{ type: Schema.Types.Mixed, ref: 'Consola' }],
     score_global: { type: Number, default: 0 },
     total_calificaciones: { type: Number, default: 0 },
   },

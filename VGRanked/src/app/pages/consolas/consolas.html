@@ -18,7 +18,7 @@
     <section class="games-grid">
 
         @for (consola of consolasFiltradas; track consola._id || consola.nombre) {
-        <app-card [item]="consola" />
+        <app-card [item]="consola" [routerLink]="['/consolas', consola._id || consola.id]" />
         } @empty {
         <div class="empty-results">
             <h2>No se encontraron consolas</h2>

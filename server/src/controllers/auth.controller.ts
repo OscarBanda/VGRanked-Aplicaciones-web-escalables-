@@ -29,12 +29,14 @@ export const verifyPassword = (password: string, storedHash: string): boolean =>
 // Registro de usuario
 export const registrarUsuario = async (req: Request, res: Response): Promise<void> => {
   try {
-    const { username, correo, password, contraseña, foto_perfil, image } = req.body;
+    const { username, correo, password, contraseña, foto_perfil, image, rol } = req.body;
 
     const finalUsername = (username || '').trim();
     const finalCorreo = (correo || req.body.email || '').trim().toLowerCase();
     const finalPassword = password || contraseña || '';
     const finalFoto = foto_perfil || image || '';
+    const rolSolicitado = String(rol || 'usuario').trim().toLowerCase();
+    const finalRol = rolSolicitado === 'administrador' ? 'administrador' : 'usuario';
 
     // Validaciones
     if (!finalUsername) {
@@ -80,7 +82,7 @@ export const registrarUsuario = async (req: Request, res: Response): Promise<voi
       correo: finalCorreo,
       password: hashedPassword,
       foto_perfil: finalFoto,
-      rol: 'usuario',
+      rol: finalRol,
     });
 
     const guardado = await nuevoUsuario.save();

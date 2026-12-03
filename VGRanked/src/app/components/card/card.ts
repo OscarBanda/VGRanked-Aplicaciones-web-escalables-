@@ -42,15 +42,26 @@ export class Card {
     );
   }
 
-  /** Obtiene la URL de la imagen si existe */
+  /** Obtiene la URL o Data URL de la imagen si existe */
   get displayImagen(): string | null {
-    const img = this.imagen ||
-      this.item?.imagen_portada ||
-      this.item?.imagen ||
-      this.item?.imagen_logo;
+    const candidatos = [
+      this.imagen,
+      this.item?.imagen_portada,
+      this.item?.imagen_cover,
+      this.item?.imagen,
+      this.item?.imagen_logo,
+    ];
 
-    if (img && (img.startsWith('http') || img.startsWith('assets') || img.startsWith('/'))) {
-      return img;
+    for (const img of candidatos) {
+      if (
+        typeof img === 'string' &&
+        (img.startsWith('http') ||
+          img.startsWith('assets') ||
+          img.startsWith('/') ||
+          img.startsWith('data:image/'))
+      ) {
+        return img;
+      }
     }
     return null;
   }

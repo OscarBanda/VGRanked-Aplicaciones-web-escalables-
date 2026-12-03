@@ -6,6 +6,7 @@ export interface IConsola extends Document {
   informacion_general?: string;
   imagen?: string;
   score_ranking: number;
+  total_calificaciones?: number;
 }
 
 const ConsolaSchema = new Schema<IConsola>(
@@ -15,6 +16,7 @@ const ConsolaSchema = new Schema<IConsola>(
     informacion_general: { type: String },
     imagen: { type: String },
     score_ranking: { type: Number, default: 0 },
+    total_calificaciones: { type: Number, default: 0 },
   },
   {
     collection: 'consoles',

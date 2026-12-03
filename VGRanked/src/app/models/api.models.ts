@@ -7,10 +7,12 @@ export interface Videojuego {
   imagen_cover?: string;
   imagen_portada?: string;
   compania_id?: any;
+  consola_ids?: any[];
   score_global: number;
   total_calificaciones?: number;
   mi_calificacion?: number;
   compania?: Compania;
+  consolas?: Consola[];
   createdAt?: string;
   updatedAt?: string;
 }
@@ -23,6 +25,10 @@ export interface Consola {
   informacion_general?: string;
   imagen?: string;
   score_ranking: number;
+  total_calificaciones?: number;
+  total_juegos_calificados?: number;
+  total_juegos?: number;
+  sin_calificar?: boolean;
 }
 
 export interface Compania {

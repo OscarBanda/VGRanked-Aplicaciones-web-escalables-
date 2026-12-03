@@ -53,14 +53,21 @@ export class Consolas implements OnInit {
     });
 
     return [...resultado].sort((a, b) => {
+      const aSinCalif = a.sin_calificar || (a.total_calificaciones === 0) || !a.score_ranking;
+      const bSinCalif = b.sin_calificar || (b.total_calificaciones === 0) || !b.score_ranking;
+
       const scoreA = a.score_ranking || 0;
       const scoreB = b.score_ranking || 0;
 
       if (this.ordenSeleccionado === 'score-desc') {
+        if (aSinCalif && !bSinCalif) return 1;
+        if (!aSinCalif && bSinCalif) return -1;
         return scoreB - scoreA;
       }
 
       if (this.ordenSeleccionado === 'score-asc') {
+        if (aSinCalif && !bSinCalif) return 1;
+        if (!aSinCalif && bSinCalif) return -1;
         return scoreA - scoreB;
       }
 

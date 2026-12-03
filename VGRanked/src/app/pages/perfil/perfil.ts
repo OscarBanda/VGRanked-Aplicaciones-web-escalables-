@@ -4,6 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { ApiService } from '../../services/api.service';
 import { Usuario } from '../../models/api.models';
+import { comprimirImagenPerfil } from '../../utils/image.utils';
 
 @Component({
   selector: 'app-perfil',
@@ -74,29 +75,25 @@ export class Perfil implements OnInit {
     }
   }
 
-  onFileSelected(event: Event): void {
+  async onFileSelected(event: Event): Promise<void> {
     const input = event.target as HTMLInputElement;
-    if (input.files && input.files[0]) {
-      const file = input.files[0];
+    const file = input.files?.[0];
+    input.value = '';
 
-      if (!file.type.startsWith('image/')) {
-        this.errorMensaje = 'Por favor selecciona un archivo de imagen válido (JPG, PNG, WebP).';
-        return;
-      }
+    if (!file) return;
 
-      if (file.size > 5 * 1024 * 1024) {
-        this.errorMensaje = 'La imagen supera el límite de 5MB.';
-        return;
-      }
+    this.errorMensaje = null;
 
-      const reader = new FileReader();
-      reader.onload = () => {
-        this.fotoBase64 = reader.result as string;
-        this.fotoPreview = this.fotoBase64;
-        this.errorMensaje = null;
-        this.cdr.detectChanges();
-      };
-      reader.readAsDataURL(file);
+    try {
+      const imagenComprimida = await comprimirImagenPerfil(file);
+      this.fotoBase64 = imagenComprimida;
+      this.fotoPreview = imagenComprimida;
+      this.perfilForm.patchValue({ image: '' });
+      this.errorMensaje = null;
+    } catch (err: any) {
+      this.errorMensaje = err?.message || 'No se pudo cargar la imagen seleccionada.';
+    } finally {
+      this.cdr.detectChanges();
     }
   }
 
@@ -104,11 +101,13 @@ export class Perfil implements OnInit {
     this.fotoBase64 = '';
     this.fotoPreview = null;
     this.perfilForm.patchValue({ image: '' });
+    this.cdr.detectChanges();
   }
 
   onUrlChange(): void {
     const url = this.perfilForm.value.image?.trim();
     if (url && (url.startsWith('http://') || url.startsWith('https://'))) {
+      this.fotoBase64 = '';
       this.fotoPreview = url;
     } else if (!this.fotoBase64) {
       this.fotoPreview = null;

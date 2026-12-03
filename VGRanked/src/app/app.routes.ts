@@ -7,6 +7,7 @@ import { Perfil } from './pages/perfil/perfil';
 import { Companias } from './pages/companias/companias';
 import { CompaniaDetalle } from './pages/compania-detalle/compania-detalle';
 import { Consolas } from './pages/consolas/consolas';
+import { ConsolaDetalle } from './pages/consola-detalle/consola-detalle';
 import { Login } from './pages/login/login';
 import { Registro } from './pages/registro/registro';
 import { authGuard } from './guards/auth.guard';
@@ -22,6 +23,7 @@ export const routes: Routes = [
     { path: 'companias', component: Companias},
     { path: 'companias/:id', component: CompaniaDetalle },
     { path: 'consolas', component: Consolas},
+    { path: 'consolas/:id', component: ConsolaDetalle },
     { path: 'login', component: Login, canActivate: [guestGuard] },
     { path: 'registro', component: Registro, canActivate: [guestGuard] },
 ];

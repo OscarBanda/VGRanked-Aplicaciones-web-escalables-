@@ -44,6 +44,34 @@
       </div>
     </nav>
 
+    <!-- Barra de acciones de Administrador -->
+    @if (esAdmin) {
+      <div class="admin-detail-bar">
+        <div class="admin-bar-left">
+          <span class="admin-role-pill">Panel de Administrador</span>
+          <span class="admin-bar-text">Gestiona la información de este videojuego</span>
+        </div>
+
+        <div class="admin-bar-actions">
+          <button type="button" class="admin-edit-btn" (click)="abrirModalEditar()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+            </svg>
+            <span>Editar videojuego</span>
+          </button>
+
+          <button type="button" class="admin-delete-btn" (click)="abrirModalEliminar()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+            </svg>
+            <span>Eliminar videojuego</span>
+          </button>
+        </div>
+      </div>
+    }
+
     <!-- Banner Hero Principal Ampliado con Imagen de Portada -->
     <section 
       class="hero-banner" 
@@ -163,6 +191,19 @@
                   <a [routerLink]="['/companias', compania._id || compania.id]" class="company-link">
                     {{ compania.nombre }} →
                   </a>
+                </dd>
+              </div>
+            }
+
+            @if (consolas.length > 0) {
+              <div class="spec-row spec-row-consoles">
+                <dt>Consolas</dt>
+                <dd class="consoles-spec-list">
+                  @for (consola of consolas; track consola._id || consola.nombre) {
+                    <a [routerLink]="['/consolas', consola._id || consola.id]" class="console-spec-chip">
+                      {{ consola.abreviatura || consola.nombre }}
+                    </a>
+                  }
                 </dd>
               </div>
             }
@@ -395,7 +436,7 @@
 
               <div class="company-action">
                 <a [routerLink]="['/companias', compania._id || compania.id]" class="secondary-btn">
-                  Ver ficha de compañía →
+                  Ver compañía →
                 </a>
               </div>
             </div>
@@ -406,6 +447,57 @@
               </p>
               <a routerLink="/companias" class="secondary-btn">
                 Explorar catálogo de compañías →
+              </a>
+            </div>
+          }
+        </article>
+
+        <!-- Consolas Disponibles -->
+        <article class="content-card consoles-card-detail">
+          <div class="section-header">
+            <h2>Consolas Disponibles</h2>
+            <span class="header-tag">{{ consolas.length }} {{ consolas.length === 1 ? 'plataforma' : 'plataformas' }}</span>
+          </div>
+
+          @if (consolas.length > 0) {
+            <div class="consoles-detail-list">
+              @for (consola of consolas; track consola._id || consola.nombre) {
+                <div class="console-info-row">
+                  <div class="console-avatar">
+                    @if (consola.imagen) {
+                      <img [src]="consola.imagen" [alt]="consola.nombre" class="console-logo-img" />
+                    } @else {
+                      <span>{{ consola.abreviatura || consola.nombre.substring(0, 3).toUpperCase() }}</span>
+                    }
+                  </div>
+
+                  <div class="console-text">
+                    <h3>{{ consola.nombre }}</h3>
+                    <div class="company-score-pill">
+                      <span>Score de la Consola:</span>
+                      @if (consola.sin_calificar || consola.total_calificaciones === 0 || !consola.score_ranking) {
+                        <strong class="company-unrated-text">Aún sin calificar</strong>
+                      } @else {
+                        <strong>{{ consola.score_ranking }}/10</strong>
+                      }
+                    </div>
+                  </div>
+
+                  <div class="console-action">
+                    <a [routerLink]="['/consolas', consola._id || consola.id]" class="secondary-btn">
+                      Ver consola →
+                    </a>
+                  </div>
+                </div>
+              }
+            </div>
+          } @else {
+            <div class="company-fallback">
+              <p>
+                No se encontraron consolas asociadas para este videojuego todavía.
+              </p>
+              <a routerLink="/consolas" class="secondary-btn">
+                Explorar catálogo de consolas →
               </a>
             </div>
           }
@@ -424,6 +516,206 @@
       </main>
 
     </div>
+
+    <!-- Modal Editar Videojuego (solo administrador) -->
+    @if (mostrarModalEditar && esAdmin) {
+      <div class="modal-backdrop" (click)="cerrarModalEditar()">
+        <div class="modal-card" (click)="$event.stopPropagation()">
+          <div class="modal-header">
+            <div>
+              <span class="modal-eyebrow">PANEL DE ADMINISTRADOR</span>
+              <h2>Editar videojuego</h2>
+            </div>
+            <button type="button" class="modal-close-btn" (click)="cerrarModalEditar()" title="Cerrar">✕</button>
+          </div>
+
+          @if (errorAdmin) {
+            <div class="modal-error">{{ errorAdmin }}</div>
+          }
+
+          <form class="modal-form" (ngSubmit)="guardarEdicionVideojuego()">
+            <div class="form-row-two">
+              <div class="form-field">
+                <label for="editNombre">Nombre del videojuego *</label>
+                <input
+                  id="editNombre"
+                  name="nombre"
+                  type="text"
+                  [(ngModel)]="formEdicion.nombre"
+                  required
+                />
+              </div>
+
+              <div class="form-field">
+                <label for="editGenero">Género *</label>
+                <input
+                  id="editGenero"
+                  name="genero"
+                  type="text"
+                  [(ngModel)]="formEdicion.genero"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="editCompania">Compañía desarrolladora</label>
+              <select
+                id="editCompania"
+                name="compania_id"
+                [(ngModel)]="formEdicion.compania_id"
+              >
+                <option value="">-- Sin compañía --</option>
+                @for (comp of todasCompanias; track comp._id || comp.nombre) {
+                  <option [value]="comp._id || comp.id">{{ comp.nombre }}</option>
+                }
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label>Consolas disponibles</label>
+              <div class="consoles-checkbox-grid">
+                @for (cons of todasConsolas; track cons._id || cons.nombre) {
+                  <button
+                    type="button"
+                    class="console-toggle-pill"
+                    [class.selected]="consolaEnEdicion(cons._id || '')"
+                    (click)="toggleConsolaEdicion(cons._id || '')"
+                  >
+                    <span>{{ cons.nombre }}</span>
+                    @if (cons.abreviatura) {
+                      <small>{{ cons.abreviatura }}</small>
+                    }
+                  </button>
+                }
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="editDescripcion">Descripción</label>
+              <textarea
+                id="editDescripcion"
+                name="descripcion"
+                rows="3"
+                [(ngModel)]="formEdicion.descripcion"
+              ></textarea>
+            </div>
+
+            <div class="form-row-two">
+              <div class="form-field image-upload-field">
+                <label for="editCover">Imagen de carátula</label>
+                @if (esImagenPrevisualizable(formEdicion.imagen_cover)) {
+                  <div class="img-preview-box">
+                    <img [src]="formEdicion.imagen_cover" alt="Vista previa carátula" class="img-preview-thumb" />
+                    <button type="button" class="img-remove-btn" (click)="quitarImagenEdicion('cover')" title="Quitar imagen">✕</button>
+                  </div>
+                }
+                <label for="editCoverFile" class="file-picker-btn">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="17 8 12 3 7 8"></polyline>
+                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                  </svg>
+                  <span>Subir desde equipo</span>
+                </label>
+                <input
+                  id="editCoverFile"
+                  type="file"
+                  accept="image/*"
+                  class="hidden-file-input"
+                  (change)="onImagenEdicionSelected($event, 'cover')"
+                />
+                <span class="field-or">o pega un link:</span>
+                <input
+                  id="editCover"
+                  name="imagen_cover"
+                  type="url"
+                  [ngModel]="formEdicion.imagen_cover.startsWith('data:') ? '' : formEdicion.imagen_cover"
+                  (ngModelChange)="formEdicion.imagen_cover = $event"
+                  placeholder="https://..."
+                />
+              </div>
+
+              <div class="form-field image-upload-field">
+                <label for="editPortada">Imagen de portada (banner)</label>
+                @if (esImagenPrevisualizable(formEdicion.imagen_portada)) {
+                  <div class="img-preview-box">
+                    <img [src]="formEdicion.imagen_portada" alt="Vista previa portada" class="img-preview-thumb" />
+                    <button type="button" class="img-remove-btn" (click)="quitarImagenEdicion('portada')" title="Quitar imagen">✕</button>
+                  </div>
+                }
+                <label for="editPortadaFile" class="file-picker-btn">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="17 8 12 3 7 8"></polyline>
+                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                  </svg>
+                  <span>Subir desde equipo</span>
+                </label>
+                <input
+                  id="editPortadaFile"
+                  type="file"
+                  accept="image/*"
+                  class="hidden-file-input"
+                  (change)="onImagenEdicionSelected($event, 'portada')"
+                />
+                <span class="field-or">o pega un link:</span>
+                <input
+                  id="editPortada"
+                  name="imagen_portada"
+                  type="url"
+                  [ngModel]="formEdicion.imagen_portada.startsWith('data:') ? '' : formEdicion.imagen_portada"
+                  (ngModelChange)="formEdicion.imagen_portada = $event"
+                  placeholder="https://..."
+                />
+              </div>
+            </div>
+
+            <div class="modal-actions">
+              <button type="button" class="btn-cancel" (click)="cerrarModalEditar()" [disabled]="guardandoEdicion">
+                Cancelar
+              </button>
+              <button type="submit" class="btn-save" [disabled]="guardandoEdicion">
+                {{ guardandoEdicion ? 'Guardando cambios...' : 'Guardar cambios' }}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    }
+
+    <!-- Modal Confirmar Eliminación (solo administrador) -->
+    @if (mostrarModalEliminar && esAdmin) {
+      <div class="modal-backdrop" (click)="cerrarModalEliminar()">
+        <div class="modal-card modal-card-small" (click)="$event.stopPropagation()">
+          <div class="modal-header">
+            <div>
+              <span class="modal-eyebrow danger-eyebrow">ACCIÓN IRREVERSIBLE</span>
+              <h2>Eliminar videojuego</h2>
+            </div>
+            <button type="button" class="modal-close-btn" (click)="cerrarModalEliminar()" title="Cerrar">✕</button>
+          </div>
+
+          @if (errorAdmin) {
+            <div class="modal-error">{{ errorAdmin }}</div>
+          }
+
+          <p class="delete-confirm-text">
+            ¿Estás seguro de que deseas eliminar <strong>{{ juego.nombre }}</strong> del catálogo?
+            También se eliminarán sus calificaciones asociadas y se recalcularán los promedios de su compañía y consolas.
+          </p>
+
+          <div class="modal-actions">
+            <button type="button" class="btn-cancel" (click)="cerrarModalEliminar()" [disabled]="eliminandoJuego">
+              Cancelar
+            </button>
+            <button type="button" class="btn-danger-confirm" (click)="confirmarEliminarVideojuego()" [disabled]="eliminandoJuego">
+              {{ eliminandoJuego ? 'Eliminando...' : 'Sí, eliminar videojuego' }}
+            </button>
+          </div>
+        </div>
+      </div>
+    }
   }
 
 </div>

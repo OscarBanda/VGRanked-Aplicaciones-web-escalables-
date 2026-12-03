@@ -14,7 +14,7 @@ export class ApiService {
   usuarioActual = signal<Usuario | null>(this.obtenerUsuarioDeStorage());
 
   // Autenticación con JWT
-  registro(datos: { username: string; correo: string; password: string; foto_perfil?: string }): Observable<AuthResponse> {
+  registro(datos: { username: string; correo: string; password: string; foto_perfil?: string; rol?: string }): Observable<AuthResponse> {
     return this.http.post<AuthResponse>(`${this.baseUrl}/auth/registro`, datos).pipe(
       tap((resp) => {
         if (resp && resp.usuario) {
@@ -46,11 +46,26 @@ export class ApiService {
 
   guardarSesion(usuario: Usuario, token?: string): void {
     if (typeof window !== 'undefined' && window.localStorage) {
-      localStorage.setItem('currentUser', JSON.stringify(usuario));
-      localStorage.setItem('usuario', JSON.stringify(usuario));
-      if (token) {
-        localStorage.setItem('token', token);
-        localStorage.setItem('jwt_token', token);
+      try {
+        if (token) {
+          localStorage.setItem('token', token);
+          localStorage.setItem('jwt_token', token);
+        }
+      } catch (err) {
+        console.warn('[ApiService] No se pudo guardar el token en localStorage:', err);
+      }
+
+      try {
+        localStorage.removeItem('usuario');
+        localStorage.setItem('currentUser', JSON.stringify(usuario));
+      } catch (err) {
+        console.warn('[ApiService] Límite de localStorage excedido al guardar sesión; guardando sin foto_perfil:', err);
+        try {
+          const usuarioLigero: Usuario = { ...usuario, foto_perfil: '' };
+          localStorage.setItem('currentUser', JSON.stringify(usuarioLigero));
+        } catch (errFallback) {
+          console.warn('[ApiService] No se pudo guardar el usuario en localStorage:', errFallback);
+        }
       }
     }
     this.usuarioActual.set(usuario);
@@ -73,6 +88,10 @@ export class ApiService {
 
   estaAutenticado(): boolean {
     return !!this.usuarioActual();
+  }
+
+  esAdmin(): boolean {
+    return this.usuarioActual()?.rol === 'administrador';
   }
 
   getUserIdActual(): string {
@@ -153,6 +172,18 @@ export class ApiService {
     return this.http.get<Videojuego>(`${this.baseUrl}/videojuegos/${id}${query}`);
   }
 
+  crearVideojuego(datos: Partial<Videojuego>): Observable<Videojuego> {
+    return this.http.post<Videojuego>(`${this.baseUrl}/videojuegos`, datos);
+  }
+
+  actualizarVideojuego(id: string, datos: Partial<Videojuego>): Observable<Videojuego> {
+    return this.http.put<Videojuego>(`${this.baseUrl}/videojuegos/${id}`, datos);
+  }
+
+  eliminarVideojuego(id: string): Observable<{ mensaje: string }> {
+    return this.http.delete<{ mensaje: string }>(`${this.baseUrl}/videojuegos/${id}`);
+  }
+
   calificarVideojuego(juegoId: string, puntuacion: number, usuarioId?: string): Observable<{
     mensaje: string;
     score_global: number;
@@ -207,6 +238,10 @@ export class ApiService {
 
   getConsola(id: string): Observable<Consola> {
     return this.http.get<Consola>(`${this.baseUrl}/consolas/${id}`);
+  }
+
+  getVideojuegosPorConsola(consolaId: string): Observable<Videojuego[]> {
+    return this.http.get<Videojuego[]>(`${this.baseUrl}/consolas/${consolaId}/videojuegos`);
   }
 
   // Compañías

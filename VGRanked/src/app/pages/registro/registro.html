@@ -107,6 +107,51 @@
         }
       </div>
 
+      <!-- Tipo de usuario -->
+      <div class="form-group">
+        <label>Tipo de usuario</label>
+        <div class="role-selector">
+          <label
+            class="role-option"
+            [class.selected]="userForm.get('rol')?.value === 'usuario'"
+          >
+            <input
+              type="radio"
+              formControlName="rol"
+              value="usuario"
+              class="hidden-role-input"
+            >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+            <div class="role-text">
+              <strong>Usuario</strong>
+              <span>Calificar y guardar juegos</span>
+            </div>
+          </label>
+
+          <label
+            class="role-option"
+            [class.selected]="userForm.get('rol')?.value === 'administrador'"
+          >
+            <input
+              type="radio"
+              formControlName="rol"
+              value="administrador"
+              class="hidden-role-input"
+            >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
+            <div class="role-text">
+              <strong>Administrador</strong>
+              <span>Gestionar el catálogo</span>
+            </div>
+          </label>
+        </div>
+      </div>
+
       <!-- Imagen de perfil (opcional) -->
       <div class="form-group profile-image-group">
         <div class="label-with-badge">

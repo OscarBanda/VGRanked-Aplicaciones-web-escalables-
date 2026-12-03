@@ -3,6 +3,7 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { Router, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { ApiService } from '../../services/api.service';
+import { comprimirImagenPerfil } from '../../utils/image.utils';
 
 @Component({
   selector: 'app-registro',
@@ -36,35 +37,33 @@ export class Registro {
       Validators.required,
       Validators.minLength(6)
     ]),
+    rol: new FormControl('usuario', [
+      Validators.required
+    ]),
     image: new FormControl(''), // Opcional
   });
 
   // Manejar selección de imagen de perfil desde archivo local
-  onFileSelected(event: Event): void {
+  async onFileSelected(event: Event): Promise<void> {
     const input = event.target as HTMLInputElement;
-    if (input.files && input.files[0]) {
-      const file = input.files[0];
+    const file = input.files?.[0];
+    // Resetear el input para permitir volver a seleccionar el mismo archivo o reintentar
+    input.value = '';
 
-      // Validar tipo de imagen
-      if (!file.type.startsWith('image/')) {
-        this.errorMensaje = 'Por favor selecciona un archivo de imagen válido (JPG, PNG, WebP).';
-        return;
-      }
+    if (!file) return;
 
-      // Validar tamaño máximo (hasta 5MB)
-      if (file.size > 5 * 1024 * 1024) {
-        this.errorMensaje = 'La imagen seleccionada supera el límite recomendado de 5MB.';
-        return;
-      }
+    this.errorMensaje = null;
 
-      const reader = new FileReader();
-      reader.onload = () => {
-        this.fotoBase64 = reader.result as string;
-        this.fotoPreview = this.fotoBase64;
-        this.errorMensaje = null;
-        this.cdr.detectChanges();
-      };
-      reader.readAsDataURL(file);
+    try {
+      const imagenComprimida = await comprimirImagenPerfil(file);
+      this.fotoBase64 = imagenComprimida;
+      this.fotoPreview = imagenComprimida;
+      this.userForm.patchValue({ image: '' });
+      this.errorMensaje = null;
+    } catch (err: any) {
+      this.errorMensaje = err?.message || 'No se pudo cargar la imagen seleccionada.';
+    } finally {
+      this.cdr.detectChanges();
     }
   }
 
@@ -73,12 +72,14 @@ export class Registro {
     this.fotoBase64 = '';
     this.fotoPreview = null;
     this.userForm.patchValue({ image: '' });
+    this.cdr.detectChanges();
   }
 
   // Actualizar vista previa cuando el usuario escribe una URL
   onUrlChange(): void {
     const url = this.userForm.value.image?.trim();
     if (url && (url.startsWith('http://') || url.startsWith('https://'))) {
+      this.fotoBase64 = '';
       this.fotoPreview = url;
     } else if (!this.fotoBase64) {
       this.fotoPreview = null;
@@ -98,12 +99,14 @@ export class Registro {
     const username = this.userForm.value.username?.trim() || '';
     const email = this.userForm.value.email?.trim() || '';
     const password = this.userForm.value.password || '';
+    const rol = this.userForm.value.rol || 'usuario';
     const foto = this.fotoBase64 || this.userForm.value.image?.trim() || '';
 
     this.api.registro({
       username,
       correo: email,
       password,
+      rol,
       foto_perfil: foto,
     }).subscribe({
       next: (resp) => {
