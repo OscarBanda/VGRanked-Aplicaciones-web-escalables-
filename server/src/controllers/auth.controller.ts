@@ -188,9 +188,16 @@ export const obtenerPerfil = async (req: Request, res: Response): Promise<void> 
 };
 
 // Actualizar perfil de usuario
-export const actualizarPerfil = async (req: Request, res: Response): Promise<void> => {
+export const actualizarPerfil = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
     const id = req.params.id;
+
+    // Verificar que el usuario autenticado solo pueda editar su propio perfil
+    if (!req.usuario || String(req.usuario.id) !== String(id)) {
+      res.status(403).json({ mensaje: 'Acceso denegado: solo puedes modificar tu propio perfil' });
+      return;
+    }
+
     const { username, correo, password, foto_perfil } = req.body;
 
     const usuario = await UserModel.findById(id);

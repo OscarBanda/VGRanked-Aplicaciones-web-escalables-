@@ -1,31 +1,155 @@
 <div class="library-container">
 
+  <div class="library-top-row">
     <app-library-header
-        title="Biblioteca de Consolas"
-        description="Descubre las consolas de videojuegos y descubre su calificación de la comunidad"
-        [count]="consolasFiltradas.length"
-        countLabel="consolas encontradas"
+      title="Biblioteca de Consolas"
+      description="Descubre las consolas de videojuegos y descubre su calificación de la comunidad"
+      [count]="consolasFiltradas.length"
+      countLabel="consolas encontradas"
     />
 
-    <!-- Búsqueda y filtros -->
-    <app-filter-bar
-        searchLabel="Buscar consola"
-        [(search)]="busqueda"
-        [(order)]="ordenSeleccionado"
-    />
+    @if (esAdmin) {
+      <div class="admin-toolbar">
+        <span class="admin-role-badge">Panel de Administrador</span>
+        <button type="button" class="add-item-btn" (click)="abrirModalAgregar()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span>Agregar nueva consola</span>
+        </button>
+      </div>
+    }
+  </div>
 
-    <!-- Cuadrícula de consolas-->
-    <section class="games-grid">
+  @if (mensajeExito) {
+    <div class="admin-toast">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="20 6 9 17 4 12"></polyline>
+      </svg>
+      <span>{{ mensajeExito }}</span>
+    </div>
+  }
 
-        @for (consola of consolasFiltradas; track consola._id || consola.nombre) {
-        <app-card [item]="consola" [routerLink]="['/consolas', consola._id || consola.id]" />
-        } @empty {
-        <div class="empty-results">
-            <h2>No se encontraron consolas</h2>
-            <p>Prueba con otro nombre</p>
+  <!-- Búsqueda y filtros -->
+  <app-filter-bar
+    searchLabel="Buscar consola"
+    [(search)]="busqueda"
+    [(order)]="ordenSeleccionado"
+  />
+
+  <!-- Cuadrícula de consolas -->
+  <section class="games-grid">
+
+    @for (consola of consolasFiltradas; track consola._id || consola.nombre) {
+      <app-card [item]="consola" [routerLink]="['/consolas', consola._id || consola.id]" />
+    } @empty {
+      <div class="empty-results">
+        <h2>No se encontraron consolas</h2>
+        <p>Prueba con otro nombre</p>
+      </div>
+    }
+
+  </section>
+
+  <!-- Modal Agregar Consola (solo administrador) -->
+  @if (mostrarModalAgregar && esAdmin) {
+    <div class="modal-backdrop" (click)="cerrarModalAgregar()">
+      <div class="modal-card" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <div>
+            <span class="modal-eyebrow">PANEL DE ADMINISTRADOR</span>
+            <h2>Agregar nueva consola</h2>
+          </div>
+          <button type="button" class="modal-close-btn" (click)="cerrarModalAgregar()" title="Cerrar">✕</button>
         </div>
+
+        @if (errorFormulario) {
+          <div class="modal-error">{{ errorFormulario }}</div>
         }
 
-    </section>
+        <form class="modal-form" (ngSubmit)="guardarNuevaConsola()">
+          <div class="form-row-two">
+            <div class="form-field">
+              <label for="nuevaConsNombre">Nombre de la consola *</label>
+              <input
+                id="nuevaConsNombre"
+                name="nombre"
+                type="text"
+                [(ngModel)]="nuevaConsola.nombre"
+                placeholder="Ej. Nintendo Switch 2"
+                required
+              />
+            </div>
+
+            <div class="form-field">
+              <label for="nuevaConsAbrev">Abreviatura</label>
+              <input
+                id="nuevaConsAbrev"
+                name="abreviatura"
+                type="text"
+                [(ngModel)]="nuevaConsola.abreviatura"
+                placeholder="Ej. NSW2, PS5, XSX"
+              />
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="nuevaConsInfo">Descripción / Información general</label>
+            <textarea
+              id="nuevaConsInfo"
+              name="informacion_general"
+              rows="3"
+              [(ngModel)]="nuevaConsola.informacion_general"
+              placeholder="Describe brevemente la consola..."
+            ></textarea>
+          </div>
+
+          <div class="form-field image-upload-field">
+            <label for="nuevaConsImgUrl">Imagen de la consola</label>
+            @if (esImagenPrevisualizable(nuevaConsola.imagen)) {
+              <div class="img-preview-box">
+                <img [src]="nuevaConsola.imagen" alt="Vista previa consola" class="img-preview-thumb" />
+                <button type="button" class="img-remove-btn" (click)="quitarImagen()" title="Quitar imagen">✕</button>
+              </div>
+            }
+            <label for="nuevaConsImgFile" class="file-picker-btn">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+              <span>Subir imagen desde equipo</span>
+            </label>
+            <input
+              id="nuevaConsImgFile"
+              type="file"
+              accept="image/*"
+              class="hidden-file-input"
+              (change)="onImagenSelected($event)"
+            />
+            <span class="field-or">o pega un link:</span>
+            <input
+              id="nuevaConsImgUrl"
+              name="imagen"
+              type="url"
+              [ngModel]="nuevaConsola.imagen.startsWith('data:') ? '' : nuevaConsola.imagen"
+              (ngModelChange)="nuevaConsola.imagen = $event"
+              placeholder="https://..."
+            />
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" class="btn-cancel" (click)="cerrarModalAgregar()" [disabled]="guardando">
+              Cancelar
+            </button>
+            <button type="submit" class="btn-save" [disabled]="guardando">
+              {{ guardando ? 'Guardando...' : 'Guardar consola' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
 
 </div>

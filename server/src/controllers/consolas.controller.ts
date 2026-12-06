@@ -207,7 +207,20 @@ export const getVideojuegosPorConsola = async (req: Request, res: Response): Pro
 
 export const createConsola = async (req: Request, res: Response): Promise<void> => {
   try {
-    const nuevaConsola = new ConsolaModel(req.body);
+    const nombre = String(req.body.nombre || '').trim();
+    if (!nombre) {
+      res.status(400).json({ mensaje: 'El nombre de la consola es obligatorio' });
+      return;
+    }
+
+    const nuevaConsola = new ConsolaModel({
+      nombre,
+      abreviatura: req.body.abreviatura ? String(req.body.abreviatura).trim() : '',
+      informacion_general: req.body.informacion_general ? String(req.body.informacion_general).trim() : '',
+      imagen: req.body.imagen ? String(req.body.imagen).trim() : '',
+      score_ranking: 0,
+      total_calificaciones: 0,
+    });
     const guardada = await nuevaConsola.save();
     res.status(201).json(guardada);
   } catch (error) {
@@ -217,7 +230,22 @@ export const createConsola = async (req: Request, res: Response): Promise<void> 
 
 export const updateConsola = async (req: Request, res: Response): Promise<void> => {
   try {
-    const actualizada = await ConsolaModel.findByIdAndUpdate(req.params.id, req.body, { new: true });
+    const updateData: any = {};
+    if (req.body.nombre !== undefined) updateData.nombre = String(req.body.nombre).trim();
+    if (req.body.abreviatura !== undefined) updateData.abreviatura = String(req.body.abreviatura).trim();
+    if (req.body.informacion_general !== undefined) updateData.informacion_general = String(req.body.informacion_general).trim();
+    if (req.body.imagen !== undefined) updateData.imagen = String(req.body.imagen).trim();
+
+    if (updateData.nombre !== undefined && !updateData.nombre) {
+      res.status(400).json({ mensaje: 'El nombre de la consola no puede quedar vacío' });
+      return;
+    }
+
+    const actualizada = await ConsolaModel.findByIdAndUpdate(
+      req.params.id,
+      { $set: updateData },
+      { new: true }
+    );
     if (!actualizada) {
       res.status(404).json({ mensaje: 'Consola no encontrada' });
       return;
@@ -235,6 +263,13 @@ export const deleteConsola = async (req: Request, res: Response): Promise<void> 
       res.status(404).json({ mensaje: 'Consola no encontrada' });
       return;
     }
+
+    // Quitar la consola eliminada del arreglo consola_ids de los videojuegos
+    await VideojuegoModel.updateMany(
+      {},
+      { $pull: { consola_ids: { $in: [eliminada._id, String(eliminada._id)] } } }
+    );
+
     res.json({ mensaje: 'Consola eliminada correctamente' });
   } catch (error) {
     res.status(500).json({ mensaje: 'Error al eliminar consola', error });

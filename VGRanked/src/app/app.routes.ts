@@ -26,4 +26,5 @@ export const routes: Routes = [
     { path: 'consolas/:id', component: ConsolaDetalle },
     { path: 'login', component: Login, canActivate: [guestGuard] },
     { path: 'registro', component: Registro, canActivate: [guestGuard] },
+    { path: '**', redirectTo: 'home' },
 ];

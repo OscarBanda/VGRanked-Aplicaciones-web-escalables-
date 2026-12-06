@@ -12,7 +12,7 @@
         y consulta los rankings de la comunidad.
       </p>
 
-      <a href="/videojuegos" class="hero-button">
+      <a routerLink="/videojuegos" class="hero-button">
         Explorar videojuegos
       </a>
     </div>
@@ -23,7 +23,7 @@
   <section class="home-section">
     <div class="section-heading">
       <h2>Videojuegos recientes</h2>
-      <a href="/videojuegos">Ver biblioteca →</a>
+      <a routerLink="/videojuegos">Ver biblioteca →</a>
     </div>
 
     <div class="games-grid">
@@ -38,7 +38,7 @@
     <section class="home-section">
       <div class="section-heading">
         <h2>Mejores videojuegos</h2>
-        <a href="/videojuegos">Ver rankings →</a>
+        <a routerLink="/videojuegos">Ver rankings →</a>
       </div>
 
       <div class="ranking-layout">
@@ -85,7 +85,7 @@
     <section class="home-section">
       <div class="section-heading">
         <h2>Mejores compañías</h2>
-        <a href="/companias">Ver compañías →</a>
+        <a routerLink="/companias">Ver compañías →</a>
       </div>
 
       <div class="companies-grid">
@@ -105,6 +105,39 @@
                 <span class="unrated-pill-home">Aún sin calificar</span>
               } @else {
                 <strong>{{ compania.score_ranking }}/10</strong>
+              }
+            </div>
+          </article>
+        }
+      </div>
+    </section>
+  }
+
+  <!-- Consolas destacadas -->
+  @if (consolasDestacadas.length > 0) {
+    <section class="home-section">
+      <div class="section-heading">
+        <h2>Mejores consolas</h2>
+        <a routerLink="/consolas">Ver consolas →</a>
+      </div>
+
+      <div class="companies-grid">
+        @for (consola of consolasDestacadas; track consola._id || consola.nombre) {
+          <article class="company-card clickable" [routerLink]="['/consolas', consola._id || consola.id]">
+            <div class="company-logo">
+              {{ consola.abreviatura || consola.nombre.substring(0, 3).toUpperCase() }}
+            </div>
+
+            <h3>{{ consola.nombre }}</h3>
+
+            <p>{{ consola.informacion_general ? (consola.informacion_general.substring(0, 60) + '...') : '' }}</p>
+
+            <div class="company-score">
+              <span>Score</span>
+              @if (consola.sin_calificar || consola.total_calificaciones === 0 || !consola.score_ranking) {
+                <span class="unrated-pill-home">Aún sin calificar</span>
+              } @else {
+                <strong>{{ consola.score_ranking }}/10</strong>
               }
             </div>
           </article>

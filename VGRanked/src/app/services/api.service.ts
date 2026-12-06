@@ -244,6 +244,18 @@ export class ApiService {
     return this.http.get<Videojuego[]>(`${this.baseUrl}/consolas/${consolaId}/videojuegos`);
   }
 
+  crearConsola(datos: Partial<Consola>): Observable<Consola> {
+    return this.http.post<Consola>(`${this.baseUrl}/consolas`, datos);
+  }
+
+  actualizarConsola(id: string, datos: Partial<Consola>): Observable<Consola> {
+    return this.http.put<Consola>(`${this.baseUrl}/consolas/${id}`, datos);
+  }
+
+  eliminarConsola(id: string): Observable<{ mensaje: string }> {
+    return this.http.delete<{ mensaje: string }>(`${this.baseUrl}/consolas/${id}`);
+  }
+
   // Compañías
   getCompanias(): Observable<Compania[]> {
     return this.http.get<Compania[]>(`${this.baseUrl}/companias`);
@@ -255,5 +267,17 @@ export class ApiService {
 
   getVideojuegosPorCompania(companiaId: string): Observable<Videojuego[]> {
     return this.http.get<Videojuego[]>(`${this.baseUrl}/companias/${companiaId}/videojuegos`);
+  }
+
+  crearCompania(datos: Partial<Compania>): Observable<Compania> {
+    return this.http.post<Compania>(`${this.baseUrl}/companias`, datos);
+  }
+
+  actualizarCompania(id: string, datos: Partial<Compania>): Observable<Compania> {
+    return this.http.put<Compania>(`${this.baseUrl}/companias/${id}`, datos);
+  }
+
+  eliminarCompania(id: string): Observable<{ mensaje: string }> {
+    return this.http.delete<{ mensaje: string }>(`${this.baseUrl}/companias/${id}`);
   }
 }

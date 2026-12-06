@@ -44,6 +44,43 @@
       </div>
     </nav>
 
+    <!-- Barra de acciones de Administrador -->
+    @if (esAdmin) {
+      <div class="admin-detail-bar">
+        <div class="admin-bar-left">
+          <span class="admin-role-pill">Panel de Administrador</span>
+          <span class="admin-bar-text">Gestiona la información de esta consola</span>
+        </div>
+
+        <div class="admin-bar-actions">
+          <button type="button" class="admin-edit-btn" (click)="abrirModalEditar()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+            </svg>
+            <span>Editar consola</span>
+          </button>
+
+          <button type="button" class="admin-delete-btn" (click)="abrirModalEliminar()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+            </svg>
+            <span>Eliminar consola</span>
+          </button>
+        </div>
+      </div>
+    }
+
+    @if (mensajeAccion) {
+      <div class="admin-toast">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+        <span>{{ mensajeAccion }}</span>
+      </div>
+    }
+
     <!-- 1. SECCIÓN SUPERIOR: Nombre de la consola, foto y descripción -->
     <section class="console-profile-card">
 
@@ -143,6 +180,136 @@
         }
       </div>
     </section>
+
+    <!-- Modal Editar Consola (solo administrador) -->
+    @if (mostrarModalEditar && esAdmin) {
+      <div class="modal-backdrop" (click)="cerrarModalEditar()">
+        <div class="modal-card" (click)="$event.stopPropagation()">
+          <div class="modal-header">
+            <div>
+              <span class="modal-eyebrow">PANEL DE ADMINISTRADOR</span>
+              <h2>Editar consola</h2>
+            </div>
+            <button type="button" class="modal-close-btn" (click)="cerrarModalEditar()" title="Cerrar">✕</button>
+          </div>
+
+          @if (errorAdmin) {
+            <div class="modal-error">{{ errorAdmin }}</div>
+          }
+
+          <form class="modal-form" (ngSubmit)="guardarEdicionConsola()">
+            <div class="form-row-two">
+              <div class="form-field">
+                <label for="editConsNombre">Nombre de la consola *</label>
+                <input
+                  id="editConsNombre"
+                  name="nombre"
+                  type="text"
+                  [(ngModel)]="formEdicion.nombre"
+                  required
+                />
+              </div>
+
+              <div class="form-field">
+                <label for="editConsAbrev">Abreviatura</label>
+                <input
+                  id="editConsAbrev"
+                  name="abreviatura"
+                  type="text"
+                  [(ngModel)]="formEdicion.abreviatura"
+                />
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="editConsInfo">Descripción / Información general</label>
+              <textarea
+                id="editConsInfo"
+                name="informacion_general"
+                rows="3"
+                [(ngModel)]="formEdicion.informacion_general"
+              ></textarea>
+            </div>
+
+            <div class="form-field image-upload-field">
+              <label for="editConsImgUrl">Imagen de la consola</label>
+              @if (esImagenPrevisualizable(formEdicion.imagen)) {
+                <div class="img-preview-box">
+                  <img [src]="formEdicion.imagen" alt="Vista previa consola" class="img-preview-thumb" />
+                  <button type="button" class="img-remove-btn" (click)="quitarImagenEdicion()" title="Quitar imagen">✕</button>
+                </div>
+              }
+              <label for="editConsImgFile" class="file-picker-btn">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="17 8 12 3 7 8"></polyline>
+                  <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+                <span>Subir imagen desde equipo</span>
+              </label>
+              <input
+                id="editConsImgFile"
+                type="file"
+                accept="image/*"
+                class="hidden-file-input"
+                (change)="onImagenEdicionSelected($event)"
+              />
+              <span class="field-or">o pega un link:</span>
+              <input
+                id="editConsImgUrl"
+                name="imagen"
+                type="url"
+                [ngModel]="formEdicion.imagen.startsWith('data:') ? '' : formEdicion.imagen"
+                (ngModelChange)="formEdicion.imagen = $event"
+                placeholder="https://..."
+              />
+            </div>
+
+            <div class="modal-actions">
+              <button type="button" class="btn-cancel" (click)="cerrarModalEditar()" [disabled]="guardandoEdicion">
+                Cancelar
+              </button>
+              <button type="submit" class="btn-save" [disabled]="guardandoEdicion">
+                {{ guardandoEdicion ? 'Guardando cambios...' : 'Guardar cambios' }}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    }
+
+    <!-- Modal Confirmar Eliminación (solo administrador) -->
+    @if (mostrarModalEliminar && esAdmin) {
+      <div class="modal-backdrop" (click)="cerrarModalEliminar()">
+        <div class="modal-card modal-card-small" (click)="$event.stopPropagation()">
+          <div class="modal-header">
+            <div>
+              <span class="modal-eyebrow danger-eyebrow">ACCIÓN IRREVERSIBLE</span>
+              <h2>Eliminar consola</h2>
+            </div>
+            <button type="button" class="modal-close-btn" (click)="cerrarModalEliminar()" title="Cerrar">✕</button>
+          </div>
+
+          @if (errorAdmin) {
+            <div class="modal-error">{{ errorAdmin }}</div>
+          }
+
+          <p class="delete-confirm-text">
+            ¿Estás seguro de que deseas eliminar <strong>{{ consola.nombre }}</strong> del catálogo?
+            Sus videojuegos asociados se mantendrán pero se desvincularán de esta plataforma.
+          </p>
+
+          <div class="modal-actions">
+            <button type="button" class="btn-cancel" (click)="cerrarModalEliminar()" [disabled]="eliminando">
+              Cancelar
+            </button>
+            <button type="button" class="btn-danger-confirm" (click)="confirmarEliminarConsola()" [disabled]="eliminando">
+              {{ eliminando ? 'Eliminando...' : 'Sí, eliminar consola' }}
+            </button>
+          </div>
+        </div>
+      </div>
+    }
   }
 
 </div>

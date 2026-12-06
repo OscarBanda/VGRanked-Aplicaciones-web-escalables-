@@ -61,6 +61,12 @@
 
         <h2 class="summary-username">{{ api.usuarioActual()?.username }}</h2>
         <p class="summary-email">{{ api.usuarioActual()?.correo }}</p>
+        <span
+          class="summary-role-badge"
+          [class.admin-role]="api.usuarioActual()?.rol === 'administrador'"
+        >
+          {{ api.usuarioActual()?.rol === 'administrador' ? 'Administrador' : 'Usuario' }}
+        </span>
 
         <div class="summary-divider"></div>
 

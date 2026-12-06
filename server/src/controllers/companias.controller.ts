@@ -176,7 +176,19 @@ export const getVideojuegosPorCompania = async (req: Request, res: Response): Pr
 
 export const createCompania = async (req: Request, res: Response): Promise<void> => {
   try {
-    const nuevaCompania = new CompaniaModel(req.body);
+    const nombre = String(req.body.nombre || '').trim();
+    if (!nombre) {
+      res.status(400).json({ mensaje: 'El nombre de la compañía es obligatorio' });
+      return;
+    }
+
+    const nuevaCompania = new CompaniaModel({
+      nombre,
+      informacion_general: req.body.informacion_general ? String(req.body.informacion_general).trim() : '',
+      imagen_logo: req.body.imagen_logo ? String(req.body.imagen_logo).trim() : '',
+      score_ranking: 0,
+      total_calificaciones: 0,
+    });
     const guardada = await nuevaCompania.save();
     res.status(201).json(guardada);
   } catch (error) {
@@ -186,7 +198,21 @@ export const createCompania = async (req: Request, res: Response): Promise<void>
 
 export const updateCompania = async (req: Request, res: Response): Promise<void> => {
   try {
-    const actualizada = await CompaniaModel.findByIdAndUpdate(req.params.id, req.body, { new: true });
+    const updateData: any = {};
+    if (req.body.nombre !== undefined) updateData.nombre = String(req.body.nombre).trim();
+    if (req.body.informacion_general !== undefined) updateData.informacion_general = String(req.body.informacion_general).trim();
+    if (req.body.imagen_logo !== undefined) updateData.imagen_logo = String(req.body.imagen_logo).trim();
+
+    if (updateData.nombre !== undefined && !updateData.nombre) {
+      res.status(400).json({ mensaje: 'El nombre de la compañía no puede quedar vacío' });
+      return;
+    }
+
+    const actualizada = await CompaniaModel.findByIdAndUpdate(
+      req.params.id,
+      { $set: updateData },
+      { new: true }
+    );
     if (!actualizada) {
       res.status(404).json({ mensaje: 'Compañía no encontrada' });
       return;
@@ -204,6 +230,13 @@ export const deleteCompania = async (req: Request, res: Response): Promise<void>
       res.status(404).json({ mensaje: 'Compañía no encontrada' });
       return;
     }
+
+    // Desasociar la compañía eliminada de los videojuegos que la referenciaban
+    await VideojuegoModel.updateMany(
+      { $or: [{ compania_id: eliminada._id }, { compania_id: String(eliminada._id) }] },
+      { $set: { compania_id: null } }
+    );
+
     res.json({ mensaje: 'Compañía eliminada correctamente' });
   } catch (error) {
     res.status(500).json({ mensaje: 'Error al eliminar compañía', error });
